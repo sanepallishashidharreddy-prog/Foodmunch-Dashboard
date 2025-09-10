@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#0f172a;            /* slate-900 */
+      --panel:#111827;         /* gray-900 */
+      --muted:#6b7280;         /* gray-500 */
+      --text:#e5e7eb;          /* gray-200 */
+      --brand:#22c55e;         /* green-500 */
+      --brand-2:#f59e0b;       /* amber-500 */
+      --accent:#38bdf8;        /* sky-400 */
+      --danger:#ef4444;        /* red-500 */
+      --success:#22c55e;       /* green-500 */
+      --card:#0b1223;          /* deeper panel */
+      --ring: rgba(56,189,248,.35);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -10%, rgba(56,189,248,.12), transparent 60%),
+                  radial-gradient(800px 600px at -10% 100%, rgba(34,197,94,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      letter-spacing:.2px;
+    }
+    a{color:inherit;text-decoration:none}
+
+    /* Layout */
+    .app{display:grid; grid-template-columns: 280px 1fr; min-height:100vh}
+    .sidebar{position:sticky; top:0; height:100vh; background: linear-gradient(180deg, #0b1223, #0e162a 60%, #0b1223); border-right:1px solid rgba(255,255,255,.06)}
+    .main{display:grid; grid-template-rows: 72px 1fr;}
+
+    /* Sidebar */
+    .brand{display:flex; align-items:center; gap:12px; padding:20px 20px 16px; border-bottom:1px solid rgba(255,255,255,.06)}
+    .logo{width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(120deg, var(--brand), var(--accent)); box-shadow:0 10px 25px rgba(34,197,94,.25)}
+    .brand h1{font-size:18px; margin:0; font-weight:800; letter-spacing:.5px}
+    .version{font-size:11px; color:var(--muted)}
+
+    .nav{padding: 12px}
+    .nav h4{margin:18px 8px 8px; color:var(--muted); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.12em}
+    .nav a{display:flex; align-items:center; gap:12px; padding:12px 14px; margin:6px 0; border-radius:12px; color:#cbd5e1; font-weight:600}
+    .nav a:hover{background: rgba(56,189,248,.08); box-shadow: inset 0 0 0 1px rgba(56,189,248,.25)}
+    .nav a.active{background: rgba(34,197,94,.1); box-shadow: inset 0 0 0 1px rgba(34,197,94,.4); color:#eafff3}
+    .nav .badge{margin-left:auto; font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,.15); color:#a5f3fc}
+
+    /* Topbar */
+    .topbar{display:flex; align-items:center; gap:14px; padding:14px 18px; backdrop-filter: blur(10px); border-bottom:1px solid rgba(255,255,255,.06)}
+    .search{position:relative; flex:1}
+    .search input{width:100%; padding:12px 44px; border-radius:12px; background:#0b1223; border:1px solid rgba(255,255,255,.06); color:var(--text); outline:none}
+    .search .icon{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.7}
+    .search .clear{position:absolute; right:10px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:var(--muted); font-size:18px; cursor:pointer}
+
+    .actions{display:flex; align-items:center; gap:10px}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; background:#0b1223; border:1px solid rgba(255,255,255,.06); cursor:pointer; color:var(--text)}
+    .btn:hover{box-shadow: 0 0 0 3px var(--ring)}
+    .avatar{width:36px; height:36px; border-radius:12px; background:linear-gradient(120deg, #fda4af, #fde68a 60%, #93c5fd); display:grid; place-items:center; font-weight:800; color:#0f172a}
+
+    /* Content */
+    .content{padding:18px; overflow:auto}
+    .grid{display:grid; gap:16px}
+    .kpi{display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 40%), var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); padding:16px; box-shadow: var(--shadow)}
+    .card h3{margin:0 0 6px; font-size:13px; color:#94a3b8; letter-spacing:.08em; text-transform:uppercase}
+    .card .value{font-size:28px; font-weight:800; letter-spacing:.5px}
+    .trend{display:flex; align-items:center; gap:8px; font-size:12px}
+    .up{color:var(--success)}
+    .down{color:var(--danger)}
+
+    .two-col{display:grid; grid-template-columns: 1.2fr .8fr; gap:16px}
+
+    .table{width:100%; border-collapse: collapse}
+    .table th,.table td{padding:12px 10px; text-align:left; border-bottom:1px dashed rgba(255,255,255,.06)}
+    .table th{font-size:12px; color:#94a3b8; letter-spacing:.08em; text-transform:uppercase}
+    .status{padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700}
+    .s-pending{background:rgba(245,158,11,.15); color:#fcd34d}
+    .s-delivered{background:rgba(34,197,94,.15); color:#86efac}
+    .s-cancelled{background:rgba(239,68,68,.15); color:#fca5a5}
+
+    .list{display:flex; flex-direction:column; gap:10px}
+    .list .row{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:12px; background:#0b1223; border:1px solid rgba(255,255,255,.06)}
+    .pill{padding:6px 10px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.25); border-radius:999px; font-size:12px}
+
+    .mini{display:grid; grid-template-columns: repeat(3, 1fr); gap:12px}
+    .mini .mcard{padding:14px; border-radius:14px; background:#0b1223; border:1px solid rgba(255,255,255,.06)}
+    .muted{color:#94a3b8}
+
+    .footer{margin-top:12px; font-size:12px; color:#94a3b8}
+
+    /* Responsive */
+    @media (max-width:1200px){
+      .kpi{grid-template-columns: repeat(2, minmax(0,1fr))}
+      .two-col{grid-template-columns:1fr}
+    }
+    @media (max-width:900px){
+      .app{grid-template-columns: 1fr}
+      .sidebar{position:fixed; inset:0 40% 0 0; transform:translateX(-100%); transition: .3s ease transform; z-index:30}
+      .sidebar.open{transform:translateX(0)}
+      .scrim{position:fixed; inset:0; background:rgba(0,0,0,.5); backdrop-filter: blur(2px); display:none; z-index:20}
+      .scrim.show{display:block}
+    }
+    @media (max-width:600px){
+      .kpi{grid-template-columns:1fr}
+    }
+
+    /* Pretty icons as inline SVG */
+    .ico{width:18px; height:18px; opacity:.9}
+
+    /* Modal styles */
+    .modal {
+      display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.45); backdrop-filter: blur(2px); justify-content: center; align-items: center;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: var(--panel); color: var(--text); border-radius: 18px; padding: 28px 24px 18px 24px;
+      min-width: 340px; max-width: 98vw; box-shadow: var(--shadow); position: relative;
+      border: 1px solid rgba(255,255,255,.09);
+      animation: modalIn .18s cubic-bezier(.4,2,.6,1);
+    }
+    .modal-close {
+      position: absolute; right: 14px; top: 10px; background: none; border: none; color: var(--muted);
+      font-size: 28px; cursor: pointer; line-height: 1;
+    }
+    @keyframes modalIn {
+      from { transform: translateY(30px) scale(.97); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+
+    /* Settings Modal Styles */
+    .settings-modal {
+      display: none; position: fixed; z-index: 101; left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.45); backdrop-filter: blur(2px); justify-content: center; align-items: center;
+    }
+    .settings-modal.show { display: flex; }
+    .settings-modal-content {
+      background: var(--panel); color: var(--text); border-radius: 18px; padding: 0;
+      min-width: 600px; max-width: 98vw; box-shadow: var(--shadow); position: relative;
+      border: 1px solid rgba(255,255,255,.09);
+      animation: modalIn .18s cubic-bezier(.4,2,.6,1);
+      overflow: hidden;
+    }
+    .settings-header {
+      background: var(--brand); color: white; padding: 20px; text-align: center; font-size: 1.5rem;
+      border-top-left-radius: 18px; border-top-right-radius: 18px;
+    }
+    .settings-container {
+      display: flex; margin: 0; background: none;
+    }
+    .settings-nav {
+      width: 180px; background: var(--card); border-radius: 10px; padding: 20px 10px; margin: 20px 0 20px 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .settings-nav button {
+      display: block; width: 100%; background: none; border: none; padding: 10px;
+      text-align: left; font-size: 1rem; cursor: pointer; border-radius: 5px; color: var(--text);
+      transition: background .15s;
+    }
+    .settings-nav button.active, .settings-nav button:hover {
+      background: rgba(56,189,248,.12);
+      color: var(--brand);
+    }
+    .settings-main { flex: 1; margin: 20px 20px 20px 0; }
+    .settings-card {
+      background: var(--panel); border-radius: 10px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .settings-card h3 { margin-top: 0; }
+    .settings-card button {
+      background-color: var(--brand); color: white; border: none; padding: 8px 12px;
+      border-radius: 5px; cursor: pointer; margin-top: 8px;
+    }
+    .settings-card button:hover { background-color: #16a34a; }
+    .settings-card input[type="text"], .settings-card input[type="email"], .settings-card input[type="password"] {
+      width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc;
+      background: var(--card); color: var(--text);
+    }
+    .settings-hidden { display: none; }
+    .settings-modal-close {
+      position: absolute; right: 14px; top: 10px; background: none; border: none; color: var(--muted);
+      font-size: 28px; cursor: pointer; line-height: 1;
+      z-index: 2;
+    }
+    @media (max-width:800px){
+      .settings-modal-content { min-width: 98vw; }
+      .settings-container { flex-direction: column; }
+      .settings-nav { width: 100%; margin: 0; flex-direction: row; gap: 0; }
+      .settings-main { margin: 0; }
+    }
+
+    /* Menu Modal Styles */
+    .menu-modal {
+      display: none; position: fixed; z-index: 102; left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.45); backdrop-filter: blur(2px); justify-content: center; align-items: center;
+    }
+    .menu-modal.show { display: flex; }
+    .menu-modal-content {
+      background: var(--panel); color: var(--text); border-radius: 18px; padding: 0;
+      min-width: 600px; max-width: 98vw; box-shadow: var(--shadow); position: relative;
+      border: 1px solid rgba(255,255,255,.09);
+      animation: modalIn .18s cubic-bezier(.4,2,.6,1);
+      overflow: hidden;
+    }
+    .menu-header {
+      background: var(--brand); color: white; padding: 20px; text-align: center; font-size: 1.5rem;
+      border-top-left-radius: 18px; border-top-right-radius: 18px;
+    }
+    .menu-container {
+      display: flex; margin: 0; background: none;
+    }
+    .menu-nav {
+      width: 180px; background: var(--card); border-radius: 10px; padding: 20px 10px; margin: 20px 0 20px 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .menu-nav button {
+      display: block; width: 100%; background: none; border: none; padding: 10px;
+      text-align: left; font-size: 1rem; cursor: pointer; border-radius: 5px; color: var(--text);
+      transition: background .15s;
+    }
+    .menu-nav button.active, .menu-nav button:hover {
+      background: rgba(56,189,248,.12);
+      color: var(--brand);
+    }
+    .menu-main { flex: 1; margin: 20px 20px 20px 0; }
+    .menu-card {
+      background: var(--panel); border-radius: 10px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .menu-card h3 { margin-top: 0; }
+    .menu-card button {
+      background-color: var(--brand); color: white; border: none; padding: 8px 12px;
+      border-radius: 5px; cursor: pointer; margin-top: 8px;
+    }
+    .menu-card button:hover { background-color: #16a34a; }
+    .menu-card input[type="text"], .menu-card input[type="email"], .menu-card input[type="password"] {
+      width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc;
+      background: var(--card); color: var(--text);
+    }
+    .menu-hidden { display: none; }
+    .menu-modal-close {
+      position: absolute; right: 14px; top: 10px; background: none; border: none; color: var(--muted);
+      font-size: 28px; cursor: pointer; line-height: 1;
+      z-index: 2;
+    }
+    @media (max-width:800px){
+      .menu-modal-content { min-width: 98vw; }
+      .menu-container { flex-direction: column; }
+      .menu-nav { width: 100%; margin: 0; flex-direction: row; gap: 0; }
+      .menu-main { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">🍽️</div>
+        <div>
+          <h1>Food Munch</h1>
+          <div class="version">Food Delivery Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <h4>Overview</h4>
+        <a class="active" href="#"><span class="ico">🏠</span> Dashboard <span class="badge">New</span></a>
+        <a href="#"><span class="ico">🧾</span> Orders</a>
+        <a href="#"><span class="ico">🍔</span> Menu</a>
+        
+        <a href="#"><span class="ico">📦</span> Inventory</a>
+        <a href="#"><span class="ico">📈</span> Analytics</a>
+        <a href="customers.html"><span class="ico">👤</span> Customers</a>
+        <h4>Management</h4>
+        <a href="#"><span class="ico">⚙️</span> Settings</a>
+        <a href="#" id="logoutBtn"><span class="ico">🚪</span> Logout</a>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <section class="main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="btn" id="menuBtn">☰ <span class="hide-sm">Menu</span></button>
+        <div class="search">
+          <span class="icon">🔎</span>
+          <input id="searchInput" placeholder="Search orders, customers, dishes..." />
+          <button class="clear" title="Clear" id="clearSearch">×</button>
+        </div>
+        <!-- <button class="btn" title="Notifications">🔔</button> -->
+      <button class="btn" id="themeBtn" title="Toggle Theme">🌓</button>
+
+      </header>
+
+      <!-- Content -->
+      <div class="content grid">
+        <!-- KPIs -->
+        <div class="kpi">
+          <div class="card" id="kpiOrdersCard" style="cursor:pointer;">
+            <h3>Total Orders</h3>
+            <div class="value" id="kpiOrders">—</div>
+            <div class="trend up">▲ +12.4% vs last week</div>
+          </div>
+          <div class="card" id="kpiRevenueCard" style="cursor:pointer;">
+            <h3>Revenue</h3>
+            <div class="value" id="kpiRevenue">—</div>
+            <div class="trend up">▲ +8.1% vs last week</div>
+          </div>
+          <div class="card" id="kpiAOVCard" style="cursor:pointer;">
+            <h3>Avg. Order Value</h3>
+            <div class="value" id="kpiAOV">—</div>
+            <div class="trend down">▼ -1.8% vs last week</div>
+          </div>
+          <div class="card">
+            <h3>Active Couriers</h3>
+            <div class="value" id="kpiCouriers">—</div>
+            <div class="trend up">▲ +3 online now</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Left: Charts + Table -->
+          <div class="grid">
+            <div class="card">
+              <h3>Orders — Last 7 days</h3>
+              <canvas id="ordersChart" height="110"></canvas>
+            </div>
+            <div class="card">
+              <h3>Revenue — This Month</h3>
+              <canvas id="revenueChart" height="110"></canvas>
+            </div>
+            <!-- Removed Recent Orders card from dashboard main page  if need we use so keep it-->
+            <!--
+            <div class="card">
+              <h3>Recent Orders</h3>
+              <table class="table" id="ordersTable">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            -->
+          </div>
+
+          <!-- Right: Lists / Mini cards -->
+          <div class="grid">
+            <div class="card">
+              <h3>Top Dishes</h3>
+              <div class="list" id="topDishes"></div>
+            </div>
+            <div class="card">
+              <h3>Live Activity</h3>
+              <div class="list" id="activity"></div>
+            </div>
+            <div class="card">
+              <h3>Quick Stats</h3>
+              <div class="mini">
+                <div class="mcard">
+                  <div class="muted">Returning Customers</div>
+                  <div class="value" id="retCust">—</div>
+                </div>
+                <div class="mcard">
+                  <div class="muted">Delivery Success</div>
+                  <div class="value" id="delivRate">—</div>
+                </div>
+                <div class="mcard">
+                  <div class="muted">Avg. Prep Time</div>
+                  <div class="value" id="prepTime">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">© <span id="year"></span> Food Munch — built with HTML, CSS & JS.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Orders History Modal -->
+  <div id="ordersModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeOrdersModal" title="Close">&times;</button>
+      <h2 style="margin-top:0;">Order History</h2>
+      <div style="max-height:400px;overflow:auto;">
+        <div>
+          <h4 style="margin-bottom:4px;">Cancelled Orders</h4>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="ordersModalCancelled"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:18px;">
+          <h4 style="margin-bottom:4px;">Pending Orders</h4>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="ordersModalPending"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:18px;">
+          <h4 style="margin-bottom:4px;">Delivered Orders</h4>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="ordersModalDelivered"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="settings-modal">
+    <div class="settings-modal-content">
+      <button class="settings-modal-close" id="closeSettingsModal" title="Close">&times;</button>
+      <div class="settings-header">Dashboard Settings</div>
+      <div class="settings-container">
+        <nav class="settings-nav">
+          <button class="settings-tab-btn active" data-tab="settings-profile">Profile</button>
+          <button class="settings-tab-btn" data-tab="settings-security">Security</button>
+          <button class="settings-tab-btn" data-tab="settings-notifications">Notifications</button>
+        </nav>
+        <main class="settings-main">
+          <!-- Profile Tab -->
+          <div class="settings-tab-content" id="settings-profile">
+            <div class="settings-card">
+              <h3>Profile Settings</h3>
+              <label>Name:</label>
+              <input type="text" value="Food Munch">
+              <label>Email:</label>
+              <input type="email" value="foodmunch@gmail.com">
+              <button>Save Changes</button>
+            </div>
+          </div>
+          <!-- Security Tab -->
+          <div class="settings-tab-content settings-hidden" id="settings-security">
+            <div class="settings-card">
+              <h3>Security Settings</h3>
+              <label>Change Password:</label>
+              <input type="password" placeholder="New Password">
+              <button>Update Password</button>
+            </div>
+          </div>
+          <!-- Notifications Tab -->
+          <div class="settings-tab-content settings-hidden" id="settings-notifications">
+            <div class="settings-card">
+              <h3>Notifications</h3>
+              <label><input type="checkbox" checked> Email Notifications</label><br>
+              <label><input type="checkbox"> SMS Notifications</label>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Management Modal -->
+  <div id="menuModal" class="modal">
+    <div class="modal-content" style="max-width:900px;max-height:90vh;overflow-y:auto;">
+      <button class="modal-close" id="closeMenuModal">&times;</button>
+      <h2 style="margin-top:0;">🍔 Menu Management</h2>
+      <div style="display:flex; gap:24px; margin-bottom:18px;">
+        <div class="card" style="flex:1;">
+          <h3>Total Categories</h3>
+          <div class="value" id="menuTotalCategories">—</div>
+        </div>
+        <div class="card" style="flex:1;">
+          <h3>Total Items</h3>
+          <div class="value" id="menuTotalItems">—</div>
+        </div>
+        <div class="card" style="flex:1;">
+          <h3>Available Items</h3>
+          <div class="value" id="menuAvailableItems">—</div>
+        </div>
+      </div>
+      <div class="tabs" style="display:flex; gap:10px; margin-bottom:16px;">
+        <button class="btn" id="menuTabItems">Menu Items</button>
+        <button class="btn" id="menuTabCategories">Categories</button>
+        <button class="btn" id="menuTabSpecials">Daily Specials</button>
+        <button class="btn" id="menuTabDiscounts">Discounts</button>
+      </div>
+      <div id="menuTabContent"></div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Item Modal -->
+  <div id="menuItemEditModal" class="modal">
+    <div class="modal-content" style="max-width:400px;">
+      <button class="modal-close" id="closeMenuItemEditModal">&times;</button>
+      <h3 id="menuItemEditTitle">Add Menu Item</h3>
+      <form id="menuItemEditForm">
+        <label>Name</label>
+        <input type="text" id="editItemName" required>
+        <label>Category</label>
+        <select id="editItemCategory"></select>
+        <label>Price</label>
+        <input type="number" id="editItemPrice" required>
+        <label>Status</label>
+        <select id="editItemStatus">
+          <option value="available">Available</option>
+          <option value="outofstock">Out of Stock</option>
+        </select>
+        <label>Image URL</label>
+        <input type="url" id="editItemImage">
+        <div style="margin-top:10px;text-align:right;">
+          <button type="button" class="btn" id="cancelMenuItemEdit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Category Modal -->
+  <div id="menuCategoryEditModal" class="modal">
+    <div class="modal-content" style="max-width:400px;">
+      <button class="modal-close" id="closeMenuCategoryEditModal">&times;</button>
+      <h3 id="menuCategoryEditTitle">Add Category</h3>
+      <form id="menuCategoryEditForm">
+        <label>Name</label>
+        <input type="text" id="editCategoryName" required>
+        <div style="margin-top:10px;text-align:right;">
+          <button type="button" class="btn" id="cancelMenuCategoryEdit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Special Modal -->
+  <div id="menuSpecialEditModal" class="modal">
+    <div class="modal-content" style="max-width:400px;">
+      <button class="modal-close" id="closeMenuSpecialEditModal">&times;</button>
+      <h3 id="menuSpecialEditTitle">Add Daily Special</h3>
+      <form id="menuSpecialEditForm">
+        <label>Item</label>
+        <select id="editSpecialItem"></select>
+        <label>Special Price</label>
+        <input type="number" id="editSpecialPrice" required>
+        <label>Valid Until</label>
+        <input type="date" id="editSpecialValidUntil" required>
+        <div style="margin-top:10px;text-align:right;">
+          <button type="button" class="btn" id="cancelMenuSpecialEdit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Discount Modal -->
+  <div id="menuDiscountEditModal" class="modal">
+    <div class="modal-content" style="max-width:400px;">
+      <button class="modal-close" id="closeMenuDiscountEditModal">&times;</button>
+      <h3 id="menuDiscountEditTitle">Add Discount</h3>
+      <form id="menuDiscountEditForm">
+        <label>Item</label>
+        <select id="editDiscountItem"></select>
+        <label>Type</label>
+        <select id="editDiscountType">
+          <option value="percentage">Percentage (%)</option>
+          <option value="fixed">Fixed Amount (₹)</option>
+        </select>
+        <label>Value</label>
+        <input type="number" id="editDiscountValue" required>
+        <label>Valid Until</label>
+        <input type="date" id="editDiscountValidUntil" required>
+        <div style="margin-top:10px;text-align:right;">
+          <button type="button" class="btn" id="cancelMenuDiscountEdit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- Demo Data ---
+    const fmtINR = x => new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(x);
+    const rand = (min, max) => Math.floor(Math.random()*(max-min+1))+min;
+
+    // Generate 20 orders with specific statuses
+    const orderStatuses = [
+      'Cancelled','Cancelled', // 2 cancelled
+      'Pending','Pending','Pending', // 3 pending
+      ...Array(15).fill('Delivered') // rest delivered
+    ];
+    const orderCustomers = [
+      'Aarav','Diya','Ishaan','Anaya','Vihaan','Priya','Rohan','Aditi','Kabir','Saanvi',
+      'Arjun','Meera','Rahul','Simran','Yash','Sneha','Karan','Pooja','Aman','Neha'
+    ];
+    const orderItems = [
+      'Chicken Biryani','Chicken 65','Chilli Paneer','Fish Curry','Mutton Curry',
+      'Paneer Tikka','Veg Thali','Burger Combo','Margherita Pizza','Pasta Arrabbiata',
+      'Masala Dosa','Chicken Shawarma','Dal Makhani','Butter Chicken','Veg Pulao',
+      'Egg Curry','Tandoori Roti','Naan','Gulab Jamun','Rasgulla'
+    ];
+    const sampleOrders = Array.from({length:20}).map((_, i) => ({
+      id: '#' + (1001 + i),
+      customer: orderCustomers[i % orderCustomers.length],
+      items: orderItems[i % orderItems.length],
+      total: rand(199, 1299),
+      status: orderStatuses[i],
+      time: rand(5,120) + ' min ago'
+    })).sort((a,b)=> a.status.localeCompare(b.status));
+
+    const topDishData = [
+      { name:'Chicken Biryani', icon:'<img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754562920/cb_pj9fnn.jpg" alt="Chicken Biryani" style="width:22px;height:22px;vertical-align:middle;">', sold: 1240, revenue: 1240*220 },
+      { name:'Chicken 65', icon:'<img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561703/Chicken-65-3-scaled_pcxd3b.jpg" alt="Chicken 65" style="width:22px;height:22px;vertical-align:middle;">', sold: 900, revenue: 900*210 },
+      { name:'Chilli Paneer', icon:'<img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754563091/delicious-paneer-butter-masala-photography_928503-851_ypnmac.avif" alt="Chilli Paneer" style="width:22px;height:22px;vertical-align:middle;">', sold: 780, revenue: 780*180 },
+      { name:'Fish Curry', icon:'<img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754562430/Fish_fry_ulngkn.jpg" alt="Fish Curry" style="width:22px;height:22px;vertical-align:middle;">', sold: 650, revenue: 650*250 },
+      { name:'Mutton Curry', icon:'<img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754562922/DSC_8544_renamed-mutton-curry_fu34dx.jpg" alt="Mutton Curry" style="width:22px;height:22px;vertical-align:middle;">', sold: 540, revenue: 540*320 },
+    ];
+
+    // --- Populate KPIs ---
+    const kpiOrders = sampleOrders.length + rand(80,160);
+    const kpiRevenue = sampleOrders.reduce((s,o)=>s+o.total,0) + rand(45000, 110000);
+    const kpiAOV = Math.round(kpiRevenue / kpiOrders);
+    const kpiCouriers = rand(18,32);
+
+    document.getElementById('kpiOrders').textContent = kpiOrders.toLocaleString();
+    document.getElementById('kpiRevenue').textContent = fmtINR(kpiRevenue);
+    document.getElementById('kpiAOV').textContent = fmtINR(kpiAOV);
+    document.getElementById('kpiCouriers').textContent = kpiCouriers;
+
+    document.getElementById('retCust').textContent = (55 + rand(0,8)) + '%';
+    document.getElementById('delivRate').textContent = (92 + rand(0,4)) + '%';
+    document.getElementById('prepTime').textContent = rand(18,28) + ' min';
+
+    // --- Fill Orders Table ---
+    // Removed filling of ordersTable tbody since it's not shown on dashboard
+    // const tbody = document.querySelector('#ordersTable tbody');
+    // const statusClass = s => s==='Delivered' ? 's-delivered' : s==='Pending' ? 's-pending' : 's-cancelled';
+    // const rowHTML = o => `
+    //   <tr>
+    //     <td>${o.id}</td>
+    //     <td>${o.customer}</td>
+    //     <td>${o.items}</td>
+    //     <td>${fmtINR(o.total)}</td>
+    //     <td><span class="status ${statusClass(o.status)}">${o.status}</span></td>
+    //     <td>${o.time}</td>
+    //   </tr>`;
+    // tbody.innerHTML = sampleOrders.map(rowHTML).join('');
+
+    // --- Top Dishes ---
+    const dishesEl = document.getElementById('topDishes');
+    dishesEl.innerHTML = topDishData.map(d => `
+      <div class="row">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:20px">${d.icon}</span>
+          <div>
+            <div style="font-weight:700">${d.name}</div>
+            <div class="muted">${d.sold.toLocaleString()} sold</div>
+          </div>
+        </div>
+        <div class="pill">${fmtINR(d.revenue)}</div>
+      </div>
+    `).join('');
+
+    // --- Live Activity ---
+    const actEl = document.getElementById('activity');
+    const activities = [
+      'New order from Aditi — Veg Pizza',
+      'Order #1007 assigned to courier',
+      'Kitchen marked #1005 Ready',
+      'Rider picked up order #1003',
+      'Refund issued for #1002 (Cancelled)',
+      'New review ★★★★☆ from Meera',
+    ];
+    const paintActivity = () => actEl.innerHTML = activities.slice(-6).reverse().map(a=>`<div class="row">${a}</div>`).join('');
+    paintActivity();
+    setInterval(()=>{
+      const verbs = ['New order','Kitchen marked','Rider delivered','Rider picked up','Review received','Coupon applied'];
+      const objs = ['Paneer Tikka','Biryani','Veg Thali','Pasta','Shawarma','Burger'];
+      const who = ['Rohan','Diya','Kabir','Aarav','Aditi','Arjun'];
+      const line = `${verbs[rand(0,verbs.length-1)]} — ${objs[rand(0,objs.length-1)]} by ${who[rand(0,who.length-1)]}`;
+      activities.push(line);
+      if(activities.length>20) activities.shift();
+      paintActivity();
+    }, 4000);
+
+    // --- Charts ---
+    const ordersCtx = document.getElementById('ordersChart');
+    const revenueCtx = document.getElementById('revenueChart');
+
+    const last7 = Array.from({length:7}).map((_,i)=>{
+      const d = new Date(); d.setDate(d.getDate() - (6-i));
+      return d.toLocaleDateString('en-IN', {weekday:'short'});
+    });
+
+    const ordersData = last7.map(()=> rand(80, 210));
+    new Chart(ordersCtx, {
+      type:'line',
+      data:{
+        labels:last7,
+        datasets:[{
+          label:'Orders',
+          data:ordersData,
+          tension:.4,
+          fill:true,
+          borderColor:'rgba(56,189,248,1)',
+          backgroundColor:'rgba(56,189,248,.15)',
+          borderWidth:2,
+          pointRadius:3,
+          pointHoverRadius:5
+        }]
+      },
+      options:{
+        plugins:{ legend:{display:false}},
+        scales:{
+          x:{ grid:{ display:false, drawBorder:false }, ticks:{ color:'#94a3b8'}},
+          y:{ grid:{ color:'rgba(255,255,255,.06)', drawBorder:false }, ticks:{ color:'#94a3b8'}}
+        }
+      }
+    });
+
+    const monthLabels = Array.from({length:12}).map((_,i)=> new Date(0,i).toLocaleString('en-IN',{month:'short'}));
+    const revenueData = monthLabels.map(()=> rand(7, 18)*10000);
+    new Chart(revenueCtx, {
+      type:'bar',
+      data:{ labels:monthLabels, datasets:[{ label:'Revenue', data:revenueData, backgroundColor:'rgba(34,197,94,.6)', borderRadius:6 }]},
+      options:{ plugins:{ legend:{display:false}}, scales:{ x:{ grid:{display:false}, ticks:{color:'#94a3b8'}}, y:{ grid:{ color:'rgba(255,255,255,.06)'}, ticks:{ color:'#94a3b8', callback:(v)=> '₹'+(v/1000)+'k' }}}}
+    });
+
+    // --- Search Modal ---
+    const searchModal = document.createElement('div');
+    searchModal.id = 'searchModal';
+    searchModal.className = 'modal';
+    searchModal.innerHTML = `
+      <div class="modal-content" style="max-width: 800px; max-height: 80vh; overflow-y: auto;">
+        <button class="modal-close" id="closeSearchModal" title="Close">&times;</button>
+        <h2 style="margin-top:0;">🔍 Search Results</h2>
+        <div id="searchResults"></div>
+      </div>
+    `;
+    document.body.appendChild(searchModal);
+
+    // --- Search Functionality ---
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearch');
+
+    function performSearch(query) {
+      const q = query.toLowerCase().trim();
+      if (q === '') {
+        searchModal.classList.remove('show');
+        return;
+      }
+
+      let results = { orders: [], dishes: [], customers: [] };
+
+      // Search orders
+      results.orders = sampleOrders.filter(order =>
+        order.id.toLowerCase().includes(q) ||
+        order.customer.toLowerCase().includes(q) ||
+        order.items.toLowerCase().includes(q) ||
+        order.status.toLowerCase().includes(q)
+      );
+
+      // Search dishes
+      results.dishes = topDishData.filter(dish =>
+        dish.name.toLowerCase().includes(q)
+      );
+
+      // Search customers (unique from orders)
+      const uniqueCustomers = [...new Set(sampleOrders.map(o => o.customer))];
+      results.customers = uniqueCustomers.filter(customer =>
+        customer.toLowerCase().includes(q)
+      );
+
+      displaySearchResults(results, q);
+      searchModal.classList.add('show');
+    }
+
+    function displaySearchResults(results, query) {
+      const resultsEl = document.getElementById('searchResults');
+      let html = `<p style="color:#94a3b8;margin-bottom:16px;">Search results for "<strong>${query}</strong>"</p>`;
+
+      // Orders results
+      if (results.orders.length > 0) {
+        html += `<h3>Orders (${results.orders.length})</h3>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${results.orders.map(order => `
+                <tr>
+                  <td>${order.id}</td>
+                  <td>${order.customer}</td>
+                  <td>${order.items}</td>
+                  <td>${fmtINR(order.total)}</td>
+                  <td><span class="status ${order.status === 'Delivered' ? 's-delivered' : order.status === 'Pending' ? 's-pending' : 's-cancelled'}">${order.status}</span></td>
+                  <td>${order.time}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      // Dishes results
+      if (results.dishes.length > 0) {
+        html += `<h3 style="margin-top:24px;">Dishes (${results.dishes.length})</h3>
+          <div class="list">
+            ${results.dishes.map(dish => `
+              <div class="row">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:20px">${dish.icon}</span>
+                  <div>
+                    <div style="font-weight:700">${dish.name}</div>
+                    <div class="muted">${dish.sold.toLocaleString()} sold</div>
+                  </div>
+                </div>
+                <div class="pill">${fmtINR(dish.revenue)}</div>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      // Customers results
+      if (results.customers.length > 0) {
+        html += `<h3 style="margin-top:24px;">Customers (${results.customers.length})</h3>
+          <div class="list">
+            ${results.customers.map(customer => `
+              <div class="row">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:20px">👤</span>
+                  <div>
+                    <div style="font-weight:700">${customer}</div>
+                    <div class="muted">Customer</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      // No results
+      if (results.orders.length === 0 && results.dishes.length === 0 && results.customers.length === 0) {
+        html += `<p style="color:#94a3b8;text-align:center;padding:40px;">No results found for "${query}"</p>`;
+      }
+
+      resultsEl.innerHTML = html;
+    }
+
+    // Search input event listeners
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        performSearch(this.value);
+      }, 300); // Debounce search
+    });
+
+    searchInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        performSearch(this.value);
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchModal.classList.remove('show');
+      searchInput.focus();
+    });
+
+    // Close search modal
+    document.getElementById('closeSearchModal').onclick = function() {
+      searchModal.classList.remove('show');
+    };
+    searchModal.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+
+
+
+    // --- Sidebar toggle (mobile) ---
+    const sidebar = document.getElementById('sidebar');
+    const scrim = document.getElementById('scrim');
+    document.getElementById('menuBtn').addEventListener('click', ()=>{
+      sidebar.classList.add('open');
+      scrim.classList.add('show');
+    });
+    scrim.addEventListener('click', ()=>{
+      sidebar.classList.remove('open');
+      scrim.classList.remove('show');
+    });
+
+    // --- Theme toggle (persist in localStorage) ---
+    const themeBtn = document.getElementById('themeBtn');
+    const themes = {
+      dark: {
+        '--bg':'#0f172a','--panel':'#111827','--muted':'#6b7280','--text':'#e5e7eb','--brand':'#22c55e','--accent':'#38bdf8','--card':'#0b1223'
+      },
+      light: {
+        '--bg':'#f1f5f9','--panel':'#ffffff','--muted':'#64748b','--text':'#0f172a','--brand':'#16a34a','--accent':'#0284c7','--card':'#ffffff'
+      }
+    };
+    function applyTheme(name){
+      const vars = themes[name];
+      for(const k in vars){ document.documentElement.style.setProperty(k, vars[k]); }
+      localStorage.setItem('theme', name);
+    }
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    applyTheme(savedTheme);
+    themeBtn.addEventListener('click', ()=> applyTheme( (localStorage.getItem('theme')==='dark') ? 'light' : 'dark'));
+
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // --- Orders Modal Logic ---
+    // Move statusClass and rowHTML here for modal use only
+    const statusClass = s => s==='Delivered' ? 's-delivered' : s==='Pending' ? 's-pending' : 's-cancelled';
+    const rowHTML = o => `
+      <tr>
+        <td>${o.id}</td>
+        <td>${o.customer}</td>
+        <td>${o.items}</td>
+        <td>${fmtINR(o.total)}</td>
+        <td><span class="status ${statusClass(o.status)}">${o.status}</span></td>
+        <td>${o.time}</td>
+      </tr>`;
+    function fillOrdersModal() {
+      const cancelled = sampleOrders.filter(o => o.status === 'Cancelled');
+      const pending = sampleOrders.filter(o => o.status === 'Pending');
+      const delivered = sampleOrders.filter(o => o.status === 'Delivered');
+      document.getElementById('ordersModalCancelled').innerHTML = cancelled.map(rowHTML).join('');
+      document.getElementById('ordersModalPending').innerHTML = pending.map(rowHTML).join('');
+      document.getElementById('ordersModalDelivered').innerHTML = delivered.map(rowHTML).join('');
+    }
+
+    // --- Inventory Modal Logic ---
+    const inventoryModal = document.createElement('div');
+    inventoryModal.id = 'inventoryModal';
+    inventoryModal.className = 'modal';
+    inventoryModal.innerHTML = `
+      <div class="modal-content" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+        <button class="modal-close" id="closeInventoryModal" title="Close">&times;</button>
+        <h2 style="margin-top:0;">📦 Inventory Management</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+          <!-- Available Stock -->
+          <div class="card" style="margin: 0;">
+            <h3>📦 Available Stock</h3>
+            <table class="table" id="availableStockTable">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Current Stock</th>
+                  <th>Unit</th>
+                  <th>Price/Unit</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- Low Stock Alerts -->
+          <div class="card" style="margin: 0;">
+            <h3>⚠️ Low Stock Alerts</h3>
+            <table class="table" id="lowStockTable">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Current</th>
+                  <th>Min Required</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stock Movement -->
+        <div class="card" style="margin-bottom: 20px;">
+          <h3>🔄 Stock Movement (Last 7 Days)</h3>
+          <table class="table" id="stockMovementTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Item</th>
+                <th>Type</th>
+                <th>Quantity</th>
+                <th>Reason</th>
+                <th>Updated By</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <!-- Stock Value -->
+          <div class="card" style="margin: 0;">
+            <h3>💰 Stock Value Summary</h3>
+            <table class="table" id="stockValueTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Total Value</th>
+                  <th>% of Total</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(34,197,94,.1); border-radius: 8px; text-align: center;">
+              <strong>Total Inventory Value: <span id="totalInventoryValue">—</span></strong>
+            </div>
+          </div>
+
+          <!-- Aging Report -->
+          <div class="card" style="margin: 0;">
+            <h3>⏳ Stock Aging Report</h3>
+            <table class="table" id="agingReportTable">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Stock Age</th>
+                  <th>Quantity</th>
+                  <th>Risk Level</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(inventoryModal);
+
+    // Load inventory data from local storage or use defaults
+    let inventoryData = {
+      items: [
+        { name: 'Chicken Breast', stock: 45, unit: 'kg', price: 280, minStock: 20, category: 'Meat' },
+        { name: 'Basmati Rice', stock: 120, unit: 'kg', price: 85, minStock: 50, category: 'Grains' },
+        { name: 'Paneer', stock: 25, unit: 'kg', price: 320, minStock: 30, category: 'Dairy' },
+        { name: 'Tomatoes', stock: 85, unit: 'kg', price: 35, minStock: 40, category: 'Vegetables' },
+        { name: 'Onions', stock: 200, unit: 'kg', price: 25, minStock: 100, category: 'Vegetables' },
+        { name: 'Cooking Oil', stock: 18, unit: 'L', price: 180, minStock: 25, category: 'Oil' },
+        { name: 'Spices Mix', stock: 12, unit: 'kg', price: 450, minStock: 15, category: 'Spices' },
+        { name: 'Flour', stock: 95, unit: 'kg', price: 40, minStock: 80, category: 'Grains' }
+      ],
+      movements: [
+        { date: '2024-01-15', item: 'Chicken Breast', type: 'IN', quantity: 30, reason: 'Purchase Order #PO-2024-001', updatedBy: 'Manager' },
+        { date: '2024-01-15', item: 'Tomatoes', type: 'OUT', quantity: 15, reason: 'Daily Usage', updatedBy: 'Chef' },
+        { date: '2024-01-14', item: 'Paneer', type: 'OUT', quantity: 8, reason: 'High Demand', updatedBy: 'Chef' },
+        { date: '2024-01-14', item: 'Basmati Rice', type: 'IN', quantity: 50, reason: 'Weekly Restock', updatedBy: 'Manager' },
+        { date: '2024-01-13', item: 'Cooking Oil', type: 'OUT', quantity: 5, reason: 'Daily Usage', updatedBy: 'Chef' },
+        { date: '2024-01-13', item: 'Spices Mix', type: 'IN', quantity: 10, reason: 'Purchase Order #PO-2024-002', updatedBy: 'Manager' }
+      ],
+      aging: [
+        { item: 'Chicken Breast', age: '2 days', quantity: 20, risk: 'Low' },
+        { item: 'Paneer', age: '5 days', quantity: 15, risk: 'Medium' },
+        { item: 'Tomatoes', age: '1 day', quantity: 50, risk: 'Low' },
+        { item: 'Spices Mix', age: '12 days', quantity: 8, risk: 'High' },
+        { item: 'Cooking Oil', age: '3 days', quantity: 18, risk: 'Low' }
+      ]
+    };
+
+    // Save inventory data to local storage
+    function saveInventoryData() {
+      localStorage.setItem('inventoryData', JSON.stringify(inventoryData));
+    }
+
+    // Load inventory data from local storage
+    function loadInventoryData() {
+      const savedData = localStorage.getItem('inventoryData');
+      if (savedData) {
+        inventoryData = JSON.parse(savedData);
+      }
+    }
+
+    // Load saved data on page load
+    loadInventoryData();
+
+    function fillInventoryModal() {
+      // Available Stock
+      const availableStockBody = document.querySelector('#availableStockTable tbody');
+      availableStockBody.innerHTML = inventoryData.items.map((item, index) => `
+        <tr>
+          <td>${item.name}</td>
+          <td>
+            <input type="number" value="${item.stock}" min="0" class="inventory-input" 
+                   onchange="updateStock(${index}, this.value)" onblur="saveInventoryData()">
+          </td>
+          <td>${item.unit}</td>
+          <td>${fmtINR(item.price)}</td>
+          <td>
+            <button class="btn" style="padding: 4px 8px; font-size: 11px; margin-right: 4px;" onclick="editItem(${index})">Edit</button>
+            <button class="btn" style="padding: 4px 8px; font-size: 11px;" onclick="deleteItem(${index})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+      
+      // Add Add New Item button
+      if (!document.getElementById('addNewItemBtn')) {
+        const addBtn = document.createElement('button');
+        addBtn.id = 'addNewItemBtn';
+        addBtn.className = 'btn';
+        addBtn.style.cssText = 'margin-top: 10px; padding: 8px 16px; background: var(--brand); color: white;';
+        addBtn.textContent = '+ Add New Item';
+        addBtn.onclick = showAddItemModal;
+        document.querySelector('#availableStockTable').parentNode.appendChild(addBtn);
+      }
+
+      // Low Stock Alerts
+      const lowStockBody = document.querySelector('#lowStockTable tbody');
+      const lowStockItems = inventoryData.items.filter(item => item.stock < item.minStock);
+      lowStockBody.innerHTML = lowStockItems.map(item => `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.stock}</td>
+          <td>${item.minStock}</td>
+          <td><span class="status s-cancelled">Low Stock</span></td>
+        </tr>
+      `).join('');
+
+      // Stock Movement
+      const movementBody = document.querySelector('#stockMovementTable tbody');
+      movementBody.innerHTML = inventoryData.movements.map(move => `
+        <tr>
+          <td>${move.date}</td>
+          <td>${move.item}</td>
+          <td><span class="status ${move.type === 'IN' ? 's-delivered' : 's-pending'}">${move.type}</span></td>
+          <td>${move.quantity}</td>
+          <td>${move.reason}</td>
+          <td>${move.updatedBy}</td>
+        </tr>
+      `).join('');
+
+      // Stock Value
+      const stockValueBody = document.querySelector('#stockValueTable tbody');
+      const categoryValues = {};
+      let totalValue = 0;
+      
+      inventoryData.items.forEach(item => {
+        const value = item.stock * item.price;
+        totalValue += value;
+        if (!categoryValues[item.category]) {
+          categoryValues[item.category] = 0;
+        }
+        categoryValues[item.category] += value;
+      });
+
+      const categories = Object.keys(categoryValues);
+      stockValueBody.innerHTML = categories.map(cat => `
+        <tr>
+          <td>${cat}</td>
+          <td>${fmtINR(categoryValues[cat])}</td>
+          <td>${Math.round((categoryValues[cat] / totalValue) * 100)}%</td>
+        </tr>
+      `).join('');
+      
+      document.getElementById('totalInventoryValue').textContent = fmtINR(totalValue);
+
+      // Aging Report
+      const agingBody = document.querySelector('#agingReportTable tbody');
+      agingBody.innerHTML = inventoryData.aging.map(age => `
+        <tr>
+          <td>${age.item}</td>
+          <td>${age.age}</td>
+          <td>${age.quantity}</td>
+          <td><span class="status ${age.risk === 'High' ? 's-cancelled' : age.risk === 'Medium' ? 's-pending' : 's-delivered'}">${age.risk}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // Find the "Orders" link in the sidebar and attach click event
+    document.querySelectorAll('.nav a').forEach(a => {
+      if (a.textContent.trim().includes('Orders')) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          fillOrdersModal();
+          document.getElementById('ordersModal').classList.add('show');
+        });
+      }
+    });
+
+    // Find the "Inventory" link in the sidebar and attach click event
+    document.querySelectorAll('.nav a').forEach(a => {
+      if (a.textContent.trim().includes('Inventory')) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          fillInventoryModal();
+          document.getElementById('inventoryModal').classList.add('show');
+        });
+      }
+    });
+
+    // Close inventory modal
+    document.addEventListener('click', function(e) {
+      if (e.target.id === 'closeInventoryModal') {
+        document.getElementById('inventoryModal').classList.remove('show');
+      }
+      if (e.target === document.getElementById('inventoryModal')) {
+        document.getElementById('inventoryModal').classList.remove('show');
+      }
+    });
+
+    // Inventory management functions
+    function updateStock(index, newStock) {
+      inventoryData.items[index].stock = parseInt(newStock) || 0;
+      saveInventoryData();
+      fillInventoryModal(); // Refresh the display
+    }
+
+    function editItem(index) {
+      const item = inventoryData.items[index];
+      const newName = prompt('Enter item name:', item.name);
+      if (newName === null) return;
+      
+      const newUnit = prompt('Enter unit (kg, L, pcs, etc.):', item.unit);
+      if (newUnit === null) return;
+      
+      const newPrice = prompt('Enter price per unit:', item.price);
+      if (newPrice === null) return;
+      
+      const newMinStock = prompt('Enter minimum stock level:', item.minStock);
+      if (newMinStock === null) return;
+      
+      const newCategory = prompt('Enter category:', item.category);
+      if (newCategory === null) return;
+
+      inventoryData.items[index] = {
+        ...item,
+        name: newName.trim(),
+        unit: newUnit.trim(),
+        price: parseFloat(newPrice) || 0,
+        minStock: parseInt(newMinStock) || 0,
+        category: newCategory.trim()
+      };
+      
+      saveInventoryData();
+      fillInventoryModal();
+    }
+
+    function deleteItem(index) {
+      if (confirm(`Are you sure you want to delete "${inventoryData.items[index].name}"?`)) {
+        inventoryData.items.splice(index, 1);
+        saveInventoryData();
+        fillInventoryModal();
+      }
+    }
+
+    function showAddItemModal() {
+      const newName = prompt('Enter item name:');
+      if (!newName || newName.trim() === '') return;
+      
+      const newUnit = prompt('Enter unit (kg, L, pcs, etc.):');
+      if (!newUnit || newUnit.trim() === '') return;
+      
+      const newPrice = prompt('Enter price per unit:');
+      if (newPrice === null) return;
+      
+      const newStock = prompt('Enter current stock:');
+      if (newStock === null) return;
+      
+      const newMinStock = prompt('Enter minimum stock level:');
+      if (newMinStock === null) return;
+      
+      const newCategory = prompt('Enter category:');
+      if (!newCategory || newCategory.trim() === '') return;
+
+      const newItem = {
+        name: newName.trim(),
+        unit: newUnit.trim(),
+        price: parseFloat(newPrice) || 0,
+        stock: parseInt(newStock) || 0,
+        minStock: parseInt(newMinStock) || 0,
+        category: newCategory.trim()
+      };
+      
+      inventoryData.items.push(newItem);
+      saveInventoryData();
+      fillInventoryModal();
+    }
+
+    // Add CSS for better input styling
+    const style = document.createElement('style');
+    style.textContent = `
+      .inventory-input {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 4px;
+        padding: 4px 8px;
+        font-size: 14px;
+      }
+      .inventory-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(56,189,248,.2);
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Close modal logic
+    document.getElementById('closeOrdersModal').onclick = function() {
+      document.getElementById('ordersModal').classList.remove('show');
+    };
+    document.getElementById('ordersModal').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+
+    // --- Total Orders KPI: Day/Week/Month View ---
+    // Add a modal for day/week/month view
+    const ordersViewModal = document.createElement('div');
+    ordersViewModal.id = 'ordersViewModal';
+    ordersViewModal.className = 'modal';
+    ordersViewModal.innerHTML = `
+      <div class="modal-content">
+        <button class="modal-close" id="closeOrdersViewModal" title="Close">&times;</button>
+        <h2 style="margin-top:0;">Orders Overview</h2>
+        <div style="margin-bottom:16px;">
+          <button id="ordersDayBtn" class="btn" style="margin-right:8px;">Day View</button>
+          <button id="ordersWeekBtn" class="btn" style="margin-right:8px;">Week View</button>
+          <button id="ordersMonthBtn" class="btn">Month View</button>
+        </div>
+        <div id="ordersViewContent"></div>
+      </div>
+    `;
+    document.body.appendChild(ordersViewModal);
+
+    // Generate random day/week/month data
+    function getDayOrdersData() {
+      // Last 7 days
+      const days = Array.from({length:7}).map((_,i)=>{
+        const d = new Date(); d.setDate(d.getDate() - (6-i));
+        return d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+      });
+      const values = days.map(()=> rand(80, 210));
+      return {labels: days, values};
+    }
+    function getWeekOrdersData() {
+      // Last 6 weeks
+      const weeks = Array.from({length:6}).map((_,i)=>{
+        const d = new Date(); d.setDate(d.getDate() - (35-7*i));
+        const weekNum = i+1;
+        return `Week ${weekNum}`;
+      });
+      const values = weeks.map(()=> rand(600, 1200));
+      return {labels: weeks, values};
+    }
+    function getMonthOrdersData() {
+      // Last 6 months
+      const now = new Date();
+      const months = Array.from({length:6}).map((_,i)=>{
+        const d = new Date(now.getFullYear(), now.getMonth()-5+i, 1);
+        return d.toLocaleString('en-IN', {month:'short', year:'2-digit'});
+      });
+      const values = months.map(()=> rand(3000, 7000));
+      return {labels: months, values};
+    }
+
+    function renderOrdersView(type) {
+      const el = document.getElementById('ordersViewContent');
+      let data, html;
+      if(type === 'day') {
+        data = getDayOrdersData();
+        html = `<h4 style="margin:8px 0;">Orders - Day View (Last 7 Days)</h4>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Orders</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${data.values[i]}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else if(type === 'week') {
+        data = getWeekOrdersData();
+        html = `<h4 style="margin:8px 0;">Orders - Week View (Last 6 Weeks)</h4>
+          <table class="table">
+            <thead><tr><th>Week</th><th>Orders</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${data.values[i]}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else {
+        data = getMonthOrdersData();
+        html = `<h4 style="margin:8px 0;">Orders - Month View (Last 6 Months)</h4>
+          <table class="table">
+            <thead><tr><th>Month</th><th>Orders</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${data.values[i]}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+      el.innerHTML = html;
+    }
+
+    // Show modal on KPI card click
+    document.getElementById('kpiOrdersCard').addEventListener('click', function() {
+      renderOrdersView('day');
+      ordersViewModal.classList.add('show');
+    });
+
+    // Modal buttons for switching views
+    ordersViewModal.addEventListener('click', function(e) {
+      if(e.target.id === 'ordersDayBtn') renderOrdersView('day');
+      if(e.target.id === 'ordersWeekBtn') renderOrdersView('week');
+      if(e.target.id === 'ordersMonthBtn') renderOrdersView('month');
+      if(e.target.id === 'closeOrdersViewModal') ordersViewModal.classList.remove('show');
+      if(e.target.id === 'closeOrdersViewModal') ordersViewModal.classList.remove('show');
+    });
+
+    // --- Revenue KPI: Day/Week/Month View Modal ---
+    const revenueViewModal = document.createElement('div');
+    revenueViewModal.id = 'revenueViewModal';
+    revenueViewModal.className = 'modal';
+    revenueViewModal.innerHTML = `
+      <div class="modal-content">
+        <button class="modal-close" id="closeRevenueViewModal" title="Close">&times;</button>
+        <h2 style="margin-top:0;">Revenue Overview</h2>
+        <div style="margin-bottom:16px;">
+          <button id="revenueDayBtn" class="btn" style="margin-right:8px;">Day View</button>
+          <button id="revenueWeekBtn" class="btn" style="margin-right:8px;">Week View</button>
+          <button id="revenueMonthBtn" class="btn">Month View</button>
+        </div>
+        <div id="revenueViewContent"></div>
+      </div>
+    `;
+    document.body.appendChild(revenueViewModal);
+
+    function getDayRevenueData() {
+      const days = Array.from({length:7}).map((_,i)=>{
+        const d = new Date(); d.setDate(d.getDate() - (6-i));
+        return d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+      });
+      const values = days.map(()=> rand(10000, 40000));
+      return {labels: days, values};
+    }
+    function getWeekRevenueData() {
+      const weeks = Array.from({length:6}).map((_,i)=>{
+        const d = new Date(); d.setDate(d.getDate() - (35-7*i));
+        const weekNum = i+1;
+        return `Week ${weekNum}`;
+      });
+      const values = weeks.map(()=> rand(90000, 210000));
+      return {labels: weeks, values};
+    }
+    function getMonthRevenueData() {
+      const now = new Date();
+      const months = Array.from({length:6}).map((_,i)=>{
+        const d = new Date(now.getFullYear(), now.getMonth()-5+i, 1);
+        return d.toLocaleString('en-IN', {month:'short', year:'2-digit'});
+      });
+      const values = months.map(()=> rand(350000, 700000));
+      return {labels: months, values};
+    }
+
+    function renderRevenueView(type) {
+      const el = document.getElementById('revenueViewContent');
+      let data, html;
+      if(type === 'day') {
+        data = getDayRevenueData();
+        html = `<h4 style="margin:8px 0;">Revenue - Day View (Last 7 Days)</h4>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Revenue</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${fmtINR(data.values[i])}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else if(type === 'week') {
+        data = getWeekRevenueData();
+        html = `<h4 style="margin:8px 0;">Revenue - Week View (Last 6 Weeks)</h4>
+          <table class="table">
+            <thead><tr><th>Week</th><th>Revenue</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${fmtINR(data.values[i])}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else {
+        data = getMonthRevenueData();
+        html = `<h4 style="margin:8px 0;">Revenue - Month View (Last 6 Months)</h4>
+          <table class="table">
+            <thead><tr><th>Month</th><th>Revenue</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${fmtINR(data.values[i])}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+      el.innerHTML = html;
+    }
+
+    document.getElementById('kpiRevenueCard').addEventListener('click', function() {
+      renderRevenueView('day');
+      revenueViewModal.classList.add('show');
+    });
+
+    revenueViewModal.addEventListener('click', function(e) {
+      if(e.target.id === 'revenueDayBtn') renderRevenueView('day');
+      if(e.target.id === 'revenueWeekBtn') renderRevenueView('week');
+      if(e.target.id === 'revenueMonthBtn') renderRevenueView('month');
+      if(e.target.id === 'closeRevenueViewModal') revenueViewModal.classList.remove('show');
+      if(e.target.id === 'closeRevenueViewModal') revenueViewModal.classList.remove('show');
+    });
+
+    // --- Avg. Order Value KPI: Day/Week/Month View Modal ---
+    const aovViewModal = document.createElement('div');
+    aovViewModal.id = 'aovViewModal';
+    aovViewModal.className = 'modal';
+    aovViewModal.innerHTML = `
+      <div class="modal-content">
+        <button class="modal-close" id="closeAOVViewModal" title="Close">&times;</button>
+        <h2 style="margin-top:0;">Avg. Order Value Overview</h2>
+        <div style="margin-bottom:16px;">
+          <button id="aovDayBtn" class="btn" style="margin-right:8px;">Day View</button>
+          <button id="aovWeekBtn" class="btn" style="margin-right:8px;">Week View</button>
+          <button id="aovMonthBtn" class="btn">Month View</button>
+        </div>
+        <div id="aovViewContent"></div>
+      </div>
+    `;
+    document.body.appendChild(aovViewModal);
+
+    function getDayAOVData() {
+      const days = Array.from({length:7}).map((_,i)=>{
+        const d = new Date(); d.setDate(d.getDate() - (6-i));
+        return d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+      });
+      const values = days.map(()=> rand(250, 950));
+      return {labels: days, values};
+    }
+    function getWeekAOVData() {
+      const weeks = Array.from({length:6}).map((_,i)=>{
+        const d = new Date(); d.setDate(d.getDate() - (35-7*i));
+        const weekNum = i+1;
+        return `Week ${weekNum}`;
+      });
+      const values = weeks.map(()=> rand(400, 1100));
+      return {labels: weeks, values};
+    }
+    function getMonthAOVData() {
+      const now = new Date();
+      const months = Array.from({length:6}).map((_,i)=>{
+        const d = new Date(now.getFullYear(), now.getMonth()-5+i, 1);
+        return d.toLocaleString('en-IN', {month:'short', year:'2-digit'});
+      });
+      const values = months.map(()=> rand(500, 1200));
+      return {labels: months, values};
+    }
+
+    function renderAOVView(type) {
+      const el = document.getElementById('aovViewContent');
+      let data, html;
+      if(type === 'day') {
+        data = getDayAOVData();
+        html = `<h4 style="margin:8px 0;">Avg. Order Value - Day View (Last 7 Days)</h4>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Avg. Order Value</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${fmtINR(data.values[i])}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else if(type === 'week') {
+        data = getWeekAOVData();
+        html = `<h4 style="margin:8px 0;">Avg. Order Value - Week View (Last 6 Weeks)</h4>
+          <table class="table">
+            <thead><tr><th>Week</th><th>Avg. Order Value</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${fmtINR(data.values[i])}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else {
+        data = getMonthAOVData();
+        html = `<h4 style="margin:8px 0;">Avg. Order Value - Month View (Last 6 Months)</h4>
+          <table class="table">
+            <thead><tr><th>Month</th><th>Avg. Order Value</th></tr></thead>
+            <tbody>
+              ${data.labels.map((label,i)=>`<tr><td>${label}</td><td>${fmtINR(data.values[i])}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+      el.innerHTML = html;
+    }
+
+    document.getElementById('kpiAOVCard').addEventListener('click', function() {
+      renderAOVView('day');
+      aovViewModal.classList.add('show');
+    });
+
+    aovViewModal.addEventListener('click', function(e) {
+      if(e.target.id === 'aovDayBtn') renderAOVView('day');
+      if(e.target.id === 'aovWeekBtn') renderAOVView('week');
+      if(e.target.id === 'aovMonthBtn') renderAOVView('month');
+      if(e.target.id === 'closeAOVViewModal') aovViewModal.classList.remove('show');
+      if(e.target.id === 'closeAOVViewModal') aovViewModal.classList.remove('show');
+    });
+
+    // --- Analytics Modal ---
+    const analyticsModal = document.createElement('div');
+    analyticsModal.id = 'analyticsModal';
+    analyticsModal.className = 'modal';
+    analyticsModal.innerHTML = `
+      <div class="modal-content" style="max-width:900px;max-height:90vh;overflow-y:auto;">
+        <button class="modal-close" id="closeAnalyticsModal" title="Close">&times;</button>
+        <h2 style="margin-top:0;">📊 Analytics Dashboard</h2>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px;">
+          <div class="card">
+            <h3>Sales</h3>
+            <div class="value" id="analyticsSales">—</div>
+            <div class="trend up">▲ +6.2% MoM</div>
+          </div>
+          <div class="card">
+            <h3>Customers</h3>
+            <div class="value" id="analyticsCustomers">—</div>
+            <div class="trend up">▲ +3.8% MoM</div>
+          </div>
+          <div class="card">
+            <h3>Marketing</h3>
+            <div class="value" id="analyticsMarketing">—</div>
+            <div class="trend down">▼ -1.2% MoM</div>
+          </div>
+          <div class="card">
+            <h3>Finance</h3>
+            <div class="value" id="analyticsFinance">—</div>
+            <div class="trend up">▲ +2.5% MoM</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+          <div class="card">
+            <h3>Sales Trend (Last 6 Months)</h3>
+            <canvas id="analyticsSalesChart" height="110"></canvas>
+          </div>
+          <div class="card">
+            <h3>Customer Growth</h3>
+            <canvas id="analyticsCustomersChart" height="110"></canvas>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;">
+          <div class="card">
+            <h3>Marketing Spend</h3>
+            <canvas id="analyticsMarketingChart" height="110"></canvas>
+          </div>
+          <div class="card">
+            <h3>Finance Overview</h3>
+            <canvas id="analyticsFinanceChart" height="110"></canvas>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(analyticsModal);
+
+    // Helper to reset chart canvases before drawing new charts
+    function resetAnalyticsCharts() {
+      ['analyticsSalesChart','analyticsCustomersChart','analyticsMarketingChart','analyticsFinanceChart'].forEach(id => {
+        const old = document.getElementById(id);
+        if (old) {
+          const parent = old.parentNode;
+          const newCanvas = document.createElement('canvas');
+          newCanvas.id = id;
+          newCanvas.height = 110;
+          parent.replaceChild(newCanvas, old);
+        }
+      });
+    }
+
+    // Analytics data
+    function fillAnalyticsModal() {
+      resetAnalyticsCharts(); // Always reset charts before drawing
+
+      // Demo numbers
+      const sales = 1250000 + Math.floor(Math.random()*50000);
+      const customers = 4800 + Math.floor(Math.random()*200);
+      const marketing = 320000 + Math.floor(Math.random()*10000);
+      const finance = 890000 + Math.floor(Math.random()*25000);
+
+      document.getElementById('analyticsSales').textContent = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(sales);
+      document.getElementById('analyticsCustomers').textContent = customers.toLocaleString();
+      document.getElementById('analyticsMarketing').textContent = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(marketing);
+      document.getElementById('analyticsFinance').textContent = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(finance);
+
+      const months = Array.from({length:6}).map((_,i)=>{
+        const d = new Date(); d.setMonth(d.getMonth()-5+i);
+        return d.toLocaleString('en-IN', {month:'short', year:'2-digit'});
+      });
+
+      // Sales Chart
+      const salesData = months.map(()=> 110000 + Math.floor(Math.random()*30000));
+      new Chart(document.getElementById('analyticsSalesChart'), {
+        type:'line',
+        data:{
+          labels:months,
+          datasets:[{
+            label:'Sales',
+            data:salesData,
+            borderColor:'rgba(56,189,248,1)',
+            backgroundColor:'rgba(56,189,248,.15)',
+            fill:true,
+            tension:.4,
+            borderWidth:2,
+            pointRadius:3,
+            pointHoverRadius:5
+          }]
+        },
+        options:{
+          plugins:{ legend:{display:false}},
+          scales:{
+            x:{ grid:{ display:false }, ticks:{ color:'#94a3b8'}},
+            y:{ grid:{ color:'rgba(255,255,255,.06)' }, ticks:{ color:'#94a3b8', callback:(v)=> '₹'+(v/1000)+'k' }}
+          }
+        }
+      });
+
+      // Customers Chart
+      const custData = months.map(()=> 700 + Math.floor(Math.random()*100));
+      new Chart(document.getElementById('analyticsCustomersChart'), {
+        type:'bar',
+        data:{
+          labels:months,
+          datasets:[{
+            label:'Customers',
+            data:custData,
+            backgroundColor:'rgba(34,197,94,.6)',
+            borderRadius:6
+          }]
+        },
+        options:{
+          plugins:{ legend:{display:false}},
+          scales:{
+            x:{ grid:{display:false}, ticks:{color:'#94a3b8'}},
+            y:{ grid:{ color:'rgba(255,255,255,.06)'}, ticks:{ color:'#94a3b8'}}
+          }
+        }
+      });
+
+      // Marketing Chart
+      const marketingData = months.map(()=> 45000 + Math.floor(Math.random()*8000));
+      new Chart(document.getElementById('analyticsMarketingChart'), {
+        type:'bar',
+        data:{
+          labels:months,
+          datasets:[{
+            label:'Marketing',
+            data:marketingData,
+            backgroundColor:'rgba(245,158,11,.6)',
+            borderRadius:6
+          }]
+        },
+        options:{
+          plugins:{ legend:{display:false}},
+          scales:{
+            x:{ grid:{display:false}, ticks:{color:'#94a3b8'}},
+            y:{ grid:{ color:'rgba(255,255,255,.06)'}, ticks:{ color:'#94a3b8'}}
+          }
+        }
+      });
+
+      // Finance Chart
+      const financeData = months.map(()=> 120000 + Math.floor(Math.random()*20000));
+      new Chart(document.getElementById('analyticsFinanceChart'), {
+        type:'line',
+        data:{
+          labels:months,
+          datasets:[{
+            label:'Finance',
+            data:financeData,
+            borderColor:'rgba(34,197,94,1)',
+            backgroundColor:'rgba(34,197,94,.15)',
+            fill:true,
+            tension:.4,
+            borderWidth:2,
+            pointRadius:3,
+            pointHoverRadius:5
+          }]
+        },
+        options:{
+          plugins:{ legend:{display:false}},
+          scales:{
+            x:{ grid:{ display:false }, ticks:{ color:'#94a3b8'}},
+            y:{ grid:{ color:'rgba(255,255,255,.06)' }, ticks:{ color:'#94a3b8', callback:(v)=> '₹'+(v/1000)+'k' }}
+          }
+        }
+      });
+    }
+
+    // Sidebar "Analytics" link opens analytics modal (always works)
+    document.querySelectorAll('.nav a').forEach(a => {
+      if (a.textContent.trim().includes('Analytics')) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          fillAnalyticsModal();
+          analyticsModal.classList.add('show');
+        });
+      }
+    });
+
+    // Close analytics modal
+    document.addEventListener('click', function(e) {
+      if (e.target.id === 'closeAnalyticsModal') {
+        analyticsModal.classList.remove('show');
+      }
+      if (e.target === analyticsModal) {
+        analyticsModal.classList.remove('show');
+      }
+    });
+
+    // --- Settings Modal Logic ---
+    // Open settings modal when sidebar "Settings" is clicked
+    document.querySelectorAll('.nav a').forEach(a => {
+      if (a.textContent.trim().includes('Settings')) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          document.getElementById('settingsModal').classList.add('show');
+        });
+      }
+    });
+
+    // Tab switching logic for settings modal
+    const settingsTabs = document.querySelectorAll('.settings-tab-btn');
+    const settingsContents = document.querySelectorAll('.settings-tab-content');
+    settingsTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        settingsTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.dataset.tab;
+        settingsContents.forEach(c => c.classList.add('settings-hidden'));
+        document.getElementById(target).classList.remove('settings-hidden');
+      });
+    });
+
+    // Close settings modal logic
+    document.getElementById('closeSettingsModal').onclick = function() {
+      document.getElementById('settingsModal').classList.remove('show');
+    };
+    document.getElementById('settingsModal').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+
+    // --- Menu Management Modal Logic ---
+    // Demo menu data
+    let menuData = {
+      categories: [
+        { id: 1, name: 'veg-Starters' }, { id: 2, name: 'Main Course' }, { id: 3, name: 'Desserts' },
+        { id: 4, name: 'Non-vegStarters' }, { id: 5, name: 'Soups' }, { id: 6, name: 'Salads' }
+      ],
+      items: [
+        { id: 1, name: 'Chicken Tikka', category: 1, price: 280, image: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=100', status: 'available' },
+        { id: 2, name: 'Butter Chicken', category: 2, price: 350, image: 'https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561309/ChickenStarter3_wxrodk.webp', status: 'available' },
+        { id: 3, name: 'Gulab Jamun', category: 3, price: 120, image: 'https://res.cloudinary.com/dmfukz5tf/image/upload/v1754565280/ea0a01db819a9e1e66c9ccd8138e7428_yk91eh.jpg', status: 'outofstock' },
+        //{ id: 4, name: 'Mango Lassi', category: 4, price: 150, image: 'https://res.cloudinary.com/dmfukz5tf/image/upload/v1756208138/OIP_nn1djm.jpg', status: 'outofstock' },----
+        { id: 5, name: 'Paneer Tikka', category: 5, price: 180, image: 'https://res.cloudinary.com/dmfukz5tf/image/upload/v1754562923/panner_qgz5j4.jpg', status: 'available' },
+        { id: 6, name: 'Caesar Salad', category: 6, price: 220, image: 'https://res.cloudinary.com/dmfukz5tf/image/upload/v1754565281/photography-fruit-salad_760998-381_yw5ivj.avif', status: 'outofstock' }
+      ],
+      specials: [
+        { itemId: 2, price: 299, validUntil: '2024-12-31' },
+        
+        { itemId: 5, price: 180, validUntil: '2024-12-31' }
+      ],
+      discounts: [
+        { itemId: 1, type: 'percentage', value: 15, validUntil: '2024-12-15' },
+      
+        { itemId: 5, type: 'percentage', value: 10, validUntil: '2024-12-31' }
+        
+      ]
+    };
+
+    // Show Menu Modal when sidebar "Menu" is clicked
+    document.querySelectorAll('.nav a').forEach(a => {
+      if (a.textContent.trim().includes('Menu')) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          showMenuTab('items');
+          document.getElementById('menuModal').classList.add('show');
+          updateMenuStats();
+        });
+      }
+    });
+
+    // Update stats
+    function updateMenuStats() {
+      document.getElementById('menuTotalCategories').textContent = menuData.categories.length;
+      document.getElementById('menuTotalItems').textContent = menuData.items.length;
+      document.getElementById('menuAvailableItems').textContent = menuData.items.filter(i=>i.status==='available').length;
+    }
+
+    // Tab switching
+    document.getElementById('menuTabItems').onclick = () => showMenuTab('items');
+    document.getElementById('menuTabCategories').onclick = () => showMenuTab('categories');
+    document.getElementById('menuTabSpecials').onclick = () => showMenuTab('specials');
+    document.getElementById('menuTabDiscounts').onclick = () => showMenuTab('discounts');
+
+    function showMenuTab(tab) {
+      const content = document.getElementById('menuTabContent');
+      if (tab === 'items') {
+        content.innerHTML = `
+          <div style="margin-bottom:10px;display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-primary" id="addMenuItemBtn">+ Add Menu Item</button>
+          </div>
+          <h3>Menu Items</h3>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Discount</th>
+                <th>Daily Special</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${menuData.items.map(item => {
+                const cat = menuData.categories.find(c=>c.id===item.category)?.name || '';
+                const discount = menuData.discounts.find(d=>d.itemId===item.id);
+                let discountText = '';
+                let discountedPrice = '';
+                if (discount) {
+                  if (discount.type === 'percentage') {
+                    discountedPrice = '₹' + (item.price - (item.price * discount.value / 100)).toFixed(2);
+                    discountText = `${discount.value}% <span style="color:#38bdf8;">${discountedPrice}</span>`;
+                  } else {
+                    discountedPrice = '₹' + (item.price - discount.value).toFixed(2);
+                    discountText = `₹${discount.value} <span style="color:#38bdf8;">${discountedPrice}</span>`;
+                  }
+                } else {
+                  discountText = `<span class="muted" style="font-size:12px;">—</span>`;
+                }
+                // Show Daily Special info
+                const special = menuData.specials.find(s=>s.itemId===item.id);
+                let specialText = '';
+                if (special) {
+                  specialText = `<span style="color:#22c55e;font-weight:600;">Yes</span>`;
+                } else {
+                  specialText = '<span class="muted" style="font-size:12px;">No</span>';
+                }
+                return `<tr>
+                  <td><img src="${item.image}" alt="${item.name}" style="width:40px;height:40px;border-radius:8px;"></td>
+                  <td>${item.name}</td>
+                  <td>${cat}</td>
+                  <td>₹${item.price}</td>
+                  <td>${discountText}</td>
+                  <td>${specialText}</td>
+                  <td>
+                    <select onchange="updateItemStatus(${item.id}, this.value)">
+                      <option value="available" ${item.status==='available'?'selected':''}>Available</option>
+                      <option value="outofstock" ${item.status==='outofstock'?'selected':''}>Out of Stock</option>
+                    </select>
+                  </td>
+                  <td>
+                    <button class="btn" onclick="openEditMenuItem(${item.id})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteMenuItem(${item.id})">Delete</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+        document.getElementById('addMenuItemBtn').onclick = () => openEditMenuItem();
+      } else if (tab === 'categories') {
+        content.innerHTML = `
+          <div style="margin-bottom:10px;text-align:right;">
+            <button class="btn btn-primary" id="addMenuCategoryBtn">+ Add Category</button>
+          </div>
+          <h3>Categories</h3>
+          <table class="table">
+            <thead>
+              <tr><th>Name</th><th>Items</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${menuData.categories.map(cat => {
+                const count = menuData.items.filter(i=>i.category===cat.id).length;
+                return `<tr>
+                  <td>${cat.name}</td>
+                  <td>${count}</td>
+                  <td>
+                    <button class="btn" onclick="openEditMenuCategory(${cat.id})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteMenuCategory(${cat.id})">Delete</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+        document.getElementById('addMenuCategoryBtn').onclick = () => openEditMenuCategory();
+      } else if (tab === 'specials') {
+        content.innerHTML = `
+          <div style="margin-bottom:10px;text-align:right;">
+            <button class="btn btn-primary" id="addMenuSpecialBtn">+ Add Daily Special</button>
+          </div>
+          <h3>Daily Specials</h3>
+          <table class="table">
+            <thead>
+              <tr><th>Item</th><th>Valid Until</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${menuData.specials.map(s => {
+                const item = menuData.items.find(i=>i.id===s.itemId);
+                return `<tr>
+                  <td>${item?.name||''}</td>
+                  <td>${s.validUntil}</td>
+                  <td>
+                    <button class="btn" onclick="openEditMenuSpecial(${s.itemId})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteMenuSpecial(${s.itemId})">Delete</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+        document.getElementById('addMenuSpecialBtn').onclick = () => openEditMenuSpecial();
+      } else if (tab === 'discounts') {
+        content.innerHTML = `
+          <div style="margin-bottom:10px;text-align:right;">
+            <button class="btn btn-primary" id="addMenuDiscountBtn">+ Add Discount</button>
+          </div>
+          <h3>Discounts</h3>
+          <table class="table">
+            <thead>
+              <tr><th>Item</th><th>Discount</th><th>Valid Until</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${menuData.discounts.map(d => {
+                const item = menuData.items.find(i=>i.id===d.itemId);
+                let discount = d.type==='percentage' ? `${d.value}%` : `₹${d.value}`;
+                let discountedPrice = '';
+                if (item) {
+                  if (d.type === 'percentage') {
+                    discountedPrice = '₹' + (item.price - (item.price * d.value / 100)).toFixed(2);
+                  } else {
+                    discountedPrice = '₹' + (item.price - d.value).toFixed(2);
+                  }
+                  discount += ` <span style="color:#38bdf8;">${discountedPrice}</span>`;
+                }
+                return `<tr>
+                  <td>${item?.name||''}</td>
+                  <td>${discount}</td>
+                  <td>${d.validUntil}</td>
+                  <td>
+                    <button class="btn" onclick="openEditMenuDiscount(${d.itemId})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteMenuDiscount(${d.itemId})">Delete</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+        document.getElementById('addMenuDiscountBtn').onclick = () => openEditMenuDiscount();
+      }
+    }
+
+    // all of menu section-- like discounts, specials
+    // Menu Items
+    function openEditMenuItem(id) {
+      const modal = document.getElementById('menuItemEditModal');
+      const form = document.getElementById('menuItemEditForm');
+      const title = document.getElementById('menuItemEditTitle');
+      const nameInput = document.getElementById('editItemName');
+      const catSelect = document.getElementById('editItemCategory');
+      const priceInput = document.getElementById('editItemPrice');
+      const statusSelect = document.getElementById('editItemStatus');
+      const imageInput = document.getElementById('editItemImage');
+      catSelect.innerHTML = menuData.categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+      let editing = null;
+      if (id) {
+        editing = menuData.items.find(i=>i.id===id);
+        title.textContent = 'Edit Menu Item';
+        nameInput.value = editing.name;
+        catSelect.value = editing.category;
+        priceInput.value = editing.price;
+        statusSelect.value = editing.status;
+        imageInput.value = editing.image;
+      } else {
+        title.textContent = 'Add Menu Item';
+        nameInput.value = '';
+        catSelect.value = menuData.categories[0]?.id || '';
+        priceInput.value = '';
+        statusSelect.value = 'available';
+        imageInput.value = '';
+      }
+      modal.classList.add('show');
+      form.onsubmit = function(e) {
+        e.preventDefault();
+        if (editing) {
+          editing.name = nameInput.value;
+          editing.category = parseInt(catSelect.value);
+          editing.price = parseFloat(priceInput.value);
+          editing.status = statusSelect.value;
+          editing.image = imageInput.value;
+        } else {
+          menuData.items.push({
+            id: Date.now(),
+            name: nameInput.value,
+            category: parseInt(catSelect.value),
+            price: parseFloat(priceInput.value),
+            status: statusSelect.value,
+            image: imageInput.value
+          });
+        }
+        modal.classList.remove('show');
+        showMenuTab('items');
+        updateMenuStats();
+      };
+      document.getElementById('cancelMenuItemEdit').onclick = () => modal.classList.remove('show');
+      document.getElementById('closeMenuItemEditModal').onclick = () => modal.classList.remove('show');
+      modal.onclick = e => { if (e.target === modal) modal.classList.remove('show'); };
+    }
+    function deleteMenuItem(id) {
+      if (confirm('Delete this item?')) {
+        menuData.items = menuData.items.filter(i=>i.id!==id);
+        showMenuTab('items');
+        updateMenuStats();
+      }
+    }
+    window.updateItemStatus = function(id, status) {
+      const item = menuData.items.find(i=>i.id===id);
+      if (item) { item.status = status; showMenuTab('items'); updateMenuStats(); }
+    };
+
+    // Categories
+    function openEditMenuCategory(id) {
+      const modal = document.getElementById('menuCategoryEditModal');
+      const form = document.getElementById('menuCategoryEditForm');
+      const title = document.getElementById('menuCategoryEditTitle');
+      const nameInput = document.getElementById('editCategoryName');
+      let editing = null;
+      if (id) {
+        editing = menuData.categories.find(c=>c.id===id);
+        title.textContent = 'Edit Category';
+        nameInput.value = editing.name;
+      } else {
+        title.textContent = 'Add Category';
+        nameInput.value = '';
+      }
+      modal.classList.add('show');
+      form.onsubmit = function(e) {
+        e.preventDefault();
+        if (editing) {
+          editing.name = nameInput.value;
+        } else {
+          menuData.categories.push({ id: Date.now(), name: nameInput.value });
+        }
+        modal.classList.remove('show');
+        showMenuTab('categories');
+        updateMenuStats();
+      };
+      document.getElementById('cancelMenuCategoryEdit').onclick = () => modal.classList.remove('show');
+      document.getElementById('closeMenuCategoryEditModal').onclick = () => modal.classList.remove('show');
+      modal.onclick = e => { if (e.target === modal) modal.classList.remove('show'); };
+    }
+    function deleteMenuCategory(id) {
+      if (confirm('Delete this category?')) {
+        menuData.categories = menuData.categories.filter(c=>c.id!==id);
+        showMenuTab('categories');
+        updateMenuStats();
+      }
+    }
+
+    // Daily Specials
+    function openEditMenuSpecial(id) {
+      const modal = document.getElementById('menuSpecialEditModal');
+      const form = document.getElementById('menuSpecialEditForm');
+      const title = document.getElementById('menuSpecialEditTitle');
+      const itemSelect = document.getElementById('editSpecialItem');
+      const priceInput = document.getElementById('editSpecialPrice');
+      const validInput = document.getElementById('editSpecialValidUntil');
+      itemSelect.innerHTML = menuData.items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+      let editing = null;
+      if (typeof id !== 'undefined') {
+        editing = menuData.specials.find(s=>s.itemId===id);
+        title.textContent = 'Edit Daily Special';
+        itemSelect.value = editing.itemId;
+        priceInput.value = editing.price;
+        validInput.value = editing.validUntil;
+      } else {
+        title.textContent = 'Add Daily Special';
+        itemSelect.value = menuData.items[0]?.id || '';
+        priceInput.value = '';
+        validInput.value = '';
+      }
+      modal.classList.add('show');
+      form.onsubmit = function(e) {
+        e.preventDefault();
+        if (editing) {
+          editing.itemId = parseInt(itemSelect.value);
+          
+          editing.validUntil = validInput.value;
+        } else {
+          menuData.specials.push({
+            itemId: parseInt(itemSelect.value),
+            price: parseFloat(priceInput.value),
+            validUntil: validInput.value
+          });
+        }
+        modal.classList.remove('show');
+        showMenuTab('specials');
+      };
+      document.getElementById('cancelMenuSpecialEdit').onclick = () => modal.classList.remove('show');
+      document.getElementById('closeMenuSpecialEditModal').onclick = () => modal.classList.remove('show');
+      modal.onclick = e => { if (e.target === modal) modal.classList.remove('show'); };
+    }
+    function deleteMenuSpecial(id) {
+      if (confirm('Delete this daily special?')) {
+        menuData.specials = menuData.specials.filter(s=>s.itemId!==id);
+        showMenuTab('specials');
+      }
+    }
+
+
+    // Discounts
+    function openEditMenuDiscount(id) {
+      const modal = document.getElementById('menuDiscountEditModal');
+      const form = document.getElementById('menuDiscountEditForm');
+      const title = document.getElementById('menuDiscountEditTitle');
+      const itemSelect = document.getElementById('editDiscountItem');
+      const typeSelect = document.getElementById('editDiscountType');
+      const valueInput = document.getElementById('editDiscountValue');
+      const validInput = document.getElementById('editDiscountValidUntil');
+      itemSelect.innerHTML = menuData.items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+      let editing = null;
+      if (typeof id !== 'undefined') {
+        editing = menuData.discounts.find(d=>d.itemId===id);
+        if (editing) {
+          title.textContent = 'Edit Discount';
+          itemSelect.value = editing.itemId;
+          typeSelect.value = editing.type;
+          valueInput.value = editing.value;
+          validInput.value = editing.validUntil;
+        } else {
+          title.textContent = 'Add Discount';
+          itemSelect.value = id;
+          typeSelect.value = 'percentage';
+          valueInput.value = '';
+          validInput.value = '';
+        }
+      } else {
+        title.textContent = 'Add Discount';
+        itemSelect.value = menuData.items[0]?.id || '';
+        typeSelect.value = 'percentage';
+        valueInput.value = '';
+        validInput.value = '';
+      }
+      modal.classList.add('show');
+      form.onsubmit = function(e) {
+        e.preventDefault();
+        if (editing) {
+          editing.itemId = parseInt(itemSelect.value);
+          editing.type = typeSelect.value;
+          editing.value = parseFloat(valueInput.value);
+          editing.validUntil = validInput.value;
+        } else {
+          menuData.discounts.push({
+            itemId: parseInt(itemSelect.value),
+            type: typeSelect.value,
+            value: parseFloat(valueInput.value),
+            validUntil: validInput.value
+          });
+        }
+        modal.classList.remove('show');
+        showMenuTab('discounts');
+        showMenuTab('items');
+      };
+      document.getElementById('cancelMenuDiscountEdit').onclick = () => modal.classList.remove('show');
+      document.getElementById('closeMenuDiscountEditModal').onclick = () => modal.classList.remove('show');
+      modal.onclick = e => { if (e.target === modal) modal.classList.remove('show'); };
+    }
+    function deleteMenuDiscount(id) {
+      if (confirm('Delete this discount?')) {
+        menuData.discounts = menuData.discounts.filter(d=>d.itemId!==id);
+        showMenuTab('discounts');
+        showMenuTab('items');
+      }
+    }
+
+    // Close Menu Management modal
+    document.getElementById('closeMenuModal').onclick = function() {
+      document.getElementById('menuModal').classList.remove('show');
+    };
+    document.getElementById('menuModal').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+
+  // Redirect to login if not logged in
+  if(!localStorage.getItem("loggedInUser")){
+    window.location.href = "index.html";
+  }
+
+  // Logout button
+  document.getElementById("logoutBtn").addEventListener("click", function(e){
+    e.preventDefault();
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "index.html";
+  });
+
+
+  </script>
+</body>
+</html>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Management - Food Munch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --muted:#6b7280;
+      --text:#e5e7eb;
+      --brand:#22c55e;
+      --brand-2:#f59e0b;
+      --accent:#38bdf8;
+      --danger:#ef4444;
+      --success:#22c55e;
+      --card:#0b1223;
+      --ring: rgba(56,189,248,.35);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -10%, rgba(56,189,248,.12), transparent 60%),
+                  radial-gradient(800px 600px at -10% 100%, rgba(34,197,94,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      letter-spacing:.2px;
+    }
+    a{color:inherit;text-decoration:none}
+
+    /* Layout */
+    .app{display:grid; grid-template-columns: 280px 1fr; min-height:100vh}
+    .sidebar{position:sticky; top:0; height:100vh; background: linear-gradient(180deg, #0b1223, #0e162a 60%, #0b1223); border-right:1px solid rgba(255,255,255,.06)}
+    .main{display:grid; grid-template-rows: 72px 1fr;}
+
+    /* Sidebar */
+    .brand{display:flex; align-items:center; gap:12px; padding:20px 20px 16px; border-bottom:1px solid rgba(255,255,255,.06)}
+    .logo{width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(120deg, var(--brand), var(--accent)); box-shadow:0 10px 25px rgba(34,197,94,.25)}
+    .brand h1{font-size:18px; margin:0; font-weight:800; letter-spacing:.5px}
+    .version{font-size:11px; color:var(--muted)}
+
+    .nav{padding: 12px}
+    .nav h4{margin:18px 8px 8px; color:var(--muted); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.12em}
+    .nav a{display:flex; align-items:center; gap:12px; padding:12px 14px; margin:6px 0; border-radius:12px; color:#cbd5e1; font-weight:600}
+    .nav a:hover{background: rgba(56,189,248,.08); box-shadow: inset 0 0 0 1px rgba(56,189,248,.25)}
+    .nav a.active{background: rgba(34,197,94,.1); box-shadow: inset 0 0 0 1px rgba(34,197,94,.4); color:#eafff3}
+    .nav .badge{margin-left:auto; font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,.15); color:#a5f3fc}
+
+    /* Topbar */
+    .topbar{display:flex; align-items:center; gap:14px; padding:14px 18px; backdrop-filter: blur(10px); border-bottom:1px solid rgba(255,255,255,.06)}
+    .search{position:relative; flex:1}
+    .search input{width:100%; padding:12px 44px; border-radius:12px; background:#0b1223; border:1px solid rgba(255,255,255,.06); color:var(--text); outline:none}
+    .search .icon{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.7}
+    .search .clear{position:absolute; right:10px; top:50%; transform:translateY(-50%); background:transparent; border:none; color:var(--muted); font-size:18px; cursor:pointer}
+
+    .actions{display:flex; align-items:center; gap:10px}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:12px; background:#0b1223; border:1px solid rgba(255,255,255,.06); cursor:pointer; color:var(--text)}
+    .btn:hover{box-shadow: 0 0 0 3px var(--ring)}
+    .btn-primary{background: var(--brand); color: white; border-color: var(--brand)}
+    .avatar{width:36px; height:36px; border-radius:12px; background:linear-gradient(120deg, #fda4af, #fde68a 60%, #93c5fd); display:grid; place-items:center; font-weight:800; color:#0f172a}
+
+    /* Content */
+    .content{padding:18px; overflow:auto}
+    .grid{display:grid; gap:16px}
+    .kpi{display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 40%), var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); padding:16px; box-shadow: var(--shadow)}
+    .card h3{margin:0 0 6px; font-size:13px; color:#94a3b8; letter-spacing:.08em; text-transform:uppercase}
+    .card .value{font-size:28px; font-weight:800; letter-spacing:.5px}
+    .trend{display:flex; align-items:center; gap:8px; font-size:12px}
+    .up{color:var(--success)}
+    .down{color:var(--danger)}
+
+    .two-col{display:grid; grid-template-columns: 1fr 1fr; gap:16px}
+    .three-col{display:grid; grid-template-columns: repeat(3, 1fr); gap:16px}
+
+    .table{width:100%; border-collapse: collapse}
+    .table th,.table td{padding:12px 10px; text-align:left; border-bottom:1px dashed rgba(255,255,255,.06)}
+    .table th{font-size:12px; color:#94a3b8; letter-spacing:.08em; text-transform:uppercase}
+    .table tr:hover{background: rgba(255,255,255,.02)}
+    .status{padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700}
+    .s-active{background:rgba(34,197,94,.15); color:#86efac}
+    .s-inactive{background:rgba(107,114,128,.15); color:#d1d5db}
+    .s-new{background:rgba(56,189,248,.15); color:#a5f3fc}
+    .s-churned{background:rgba(239,68,68,.15); color:#fca5a5}
+    .s-vip{background:rgba(245,158,11,.15); color:#fcd34d}
+
+    .list{display:flex; flex-direction:column; gap:10px}
+    .list .row{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:12px; background:#0b1223; border:1px solid rgba(255,255,255,.06)}
+    .list .row:hover{background: rgba(255,255,255,.03)}
+    .pill{padding:6px 10px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.25); border-radius:999px; font-size:12px}
+
+    .mini{display:grid; grid-template-columns: repeat(3, 1fr); gap:12px}
+    .mini .mcard{padding:14px; border-radius:14px; background:#0b1223; border:1px solid rgba(255,255,255,.06)}
+    .muted{color:#94a3b8}
+
+    .footer{margin-top:12px; font-size:12px; color:#94a3b8}
+
+    /* Responsive */
+    @media (max-width:1200px){
+      .kpi{grid-template-columns: repeat(2, minmax(0,1fr))}
+      .two-col{grid-template-columns:1fr}
+      .three-col{grid-template-columns:1fr}
+    }
+    @media (max-width:900px){
+      .app{grid-template-columns: 1fr}
+      .sidebar{position:fixed; inset:0 40% 0 0; transform:translateX(-100%); transition: .3s ease transform; z-index:30}
+      .sidebar.open{transform:translateX(0)}
+      .scrim{position:fixed; inset:0; background:rgba(0,0,0,.5); backdrop-filter: blur(2px); display:none; z-index:20}
+      .scrim.show{display:block}
+    }
+    @media (max-width:600px){
+      .kpi{grid-template-columns:1fr}
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.45); backdrop-filter: blur(2px); justify-content: center; align-items: center;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: var(--panel); color: var(--text); border-radius: 18px; padding: 28px 24px 18px 24px;
+      min-width: 340px; max-width: 98vw; box-shadow: var(--shadow); position: relative;
+      border: 1px solid rgba(255,255,255,.09);
+      animation: modalIn .18s cubic-bezier(.4,2,.6,1);
+    }
+    .modal-close {
+      position: absolute; right: 14px; top: 10px; background: none; border: none; color: var(--muted);
+      font-size: 28px; cursor: pointer; line-height: 1;
+    }
+    @keyframes modalIn {
+      from { transform: translateY(30px) scale(.97); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+
+    /* Customer specific styles */
+    .customer-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0b1223;
+      border: 1px solid rgba(255,255,255,.06);
+      margin-bottom: 8px;
+    }
+    .customer-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(120deg, var(--accent), var(--brand));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+    }
+    .customer-info {
+      flex: 1;
+    }
+    .customer-name {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .customer-email {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .customer-stats {
+      text-align: right;
+    }
+    .customer-value {
+      font-weight: 700;
+      color: var(--brand);
+    }
+    .customer-orders {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Add scrollable and fixed height for specific cards */
+    .card.scrollable {
+      max-height: 320px;
+      min-height: 220px;
+      overflow-y: auto;
+    }
+    /* For smaller screens, reduce further */
+    @media (max-width: 900px) {
+      .card.scrollable {
+        max-height: 220px;
+        min-height: 140px;
+      }
+    }
+
+    /* Recent Customers list */
+    #recentCustomers {
+      max-height: 220px;
+      min-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (max-width: 900px) {
+      #recentCustomers {
+        max-height: 140px;
+        min-height: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">🍽️</div>
+        <div>
+          <h1>Food Munch</h1>
+          <div class="version">Food Delivery Dashboard</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <h4>Overview</h4>
+        <a href="FMDB.html"><span class="ico">🏠</span> Dashboard <span class="badge">New</span></a>
+        <a href="FMDB.html"><span class="ico">🧾</span> Orders</a>
+        <a href="FMDB.html"><span class="ico">🍔</span> Menu</a>
+  
+        <a href="FMDB.html"><span class="ico">📦</span> Inventory</a>
+        <a href="FMDB.html"><span class="ico">📈</span> Analytics</a>
+        <a class="active" href="customer.html"><span class="ico">👤</span> Customers</a>
+        <h4>Management</h4>
+
+        <a href="FMDB.html"><span class="ico">⚙️</span> Settings</a>
+        <a href="#"><span class="ico">🚪</span> Logout</a>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <section class="main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="btn" id="menuBtn">☰ <span class="hide-sm">Menu</span></button>
+        <div class="search">
+          <span class="icon">🔎</span>
+          <input id="searchInput" placeholder="Search customers by name, email, phone..." />
+          <button class="clear" title="Clear" id="clearSearch">×</button>
+        </div>
+        <button class="btn btn-primary" id="addCustomerBtn">+ Add Customer</button>
+       <!-- <button class="btn" title="Notifications">🔔</button> -->
+        <button class="btn" id="themeBtn" title="Toggle Theme">🌓</button>
+      </header>
+
+      <!-- Content -->
+      <div class="content grid">
+        <!-- Customer Overview KPIs -->
+        <div class="kpi">
+          <div class="card">
+            <h3>Total Customers</h3>
+            <div class="value" id="totalCustomers">—</div>
+            <div class="trend up">▲ +15.2% vs last month</div>
+          </div>
+          <div class="card">
+            <h3>New This Month</h3>
+            <div class="value" id="newCustomers">—</div>
+            <div class="trend up">▲ +8.7% vs last month</div>
+          </div>
+          <div class="card">
+            <h3>Active Customers</h3>
+            <div class="value" id="activeCustomers">—</div>
+            <div class="trend up">▲ +12.3% vs last month</div>
+          </div>
+          <div class="card">
+            <h3>Churn Rate</h3>
+            <div class="value" id="churnRate">—</div>
+            <div class="trend down">▼ -2.1% vs last month</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <!-- Left Column -->
+          <div class="grid">
+            <!-- Top Customers -->
+            <div class="card scrollable">
+              <h3>Top Customers by Revenue</h3>
+              <div class="list" id="topCustomers">
+                <div class="customer-card">
+                  <div class="customer-avatar">A1</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Alice Johnson</div>
+                    <div class="customer-email">alice.j@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$2,4505</div>
+                    <div class="customer-orders">45 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">B2</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Bob Smith</div>
+                    <div class="customer-email">bob.smith@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$2,2040</div>
+                    <div class="customer-orders">38 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">C3</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Carol Williams</div>
+                    <div class="customer-email">carol.w@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,9180</div>
+                    <div class="customer-orders">42 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">D4</div>
+                  <div class="customer-info">
+                    <div class="customer-name">David Brown</div>
+                    <div class="customer-email">david.b@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,1750</div>
+                    <div class="customer-orders">35 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">E5</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Emma Davis</div>
+                    <div class="customer-email">emma.d@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,2680</div>
+                    <div class="customer-orders">32 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">F6</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Frank Miller</div>
+                    <div class="customer-email">frank.m@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,9550</div>
+                    <div class="customer-orders">29 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">G7</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Grace Wilson</div>
+                    <div class="customer-email">grace.w@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,9420</div>
+                    <div class="customer-orders">28 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">H8</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Henry Moore</div>
+                    <div class="customer-email">henry.m@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,9350</div>
+                    <div class="customer-orders">27 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">I9</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Isabella Taylor</div>
+                    <div class="customer-email">isabella.t@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,7280</div>
+                    <div class="customer-orders">26 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">J10</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Jack Anderson</div>
+                    <div class="customer-email">jack.a@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,6200</div>
+                    <div class="customer-orders">24 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">K11</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Karen Thomas</div>
+                    <div class="customer-email">karen.t@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,6150</div>
+                    <div class="customer-orders">23 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">L12</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Leo Jackson</div>
+                    <div class="customer-email">leo.j@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,8100</div>
+                    <div class="customer-orders">22 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">M13</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Maria White</div>
+                    <div class="customer-email">maria.w@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$1,9050</div>
+                    <div class="customer-orders">21 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">N14</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Nathan Harris</div>
+                    <div class="customer-email">nathan.h@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$9880</div>
+                    <div class="customer-orders">20 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">O15</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Olivia Martin</div>
+                    <div class="customer-email">olivia.m@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$9720</div>
+                    <div class="customer-orders">19 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">P16</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Paul Thompson</div>
+                    <div class="customer-email">paul.t@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$8680</div>
+                    <div class="customer-orders">18 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">Q17</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Quinn Garcia</div>
+                    <div class="customer-email">quinn.g@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$87750</div>
+                    <div class="customer-orders">17 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">R18</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Rachel Martinez</div>
+                    <div class="customer-email">rachel.m@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$85520</div>
+                    <div class="customer-orders">16 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">S19</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Sam Robinson</div>
+                    <div class="customer-email">sam.r@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$78089</div>
+                    <div class="customer-orders">15 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">T20</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Tina Clark</div>
+                    <div class="customer-email">tina.c@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$75077</div>
+                    <div class="customer-orders">14 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">U21</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Uma Rodriguez</div>
+                    <div class="customer-email">uma.r@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$10720</div>
+                    <div class="customer-orders">13 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">V22</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Victor Lewis</div>
+                    <div class="customer-email">victor.l@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$32680</div>
+                    <div class="customer-orders">12 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">W23</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Wendy Lee</div>
+                    <div class="customer-email">wendy.l@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$45650</div>
+                    <div class="customer-orders">11 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">X24</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Xavier Walker</div>
+                    <div class="customer-email">xavier.w@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$62055</div>
+                    <div class="customer-orders">10 orders</div>
+                  </div>
+                </div>
+                <div class="customer-card">
+                  <div class="customer-avatar">Y25</div>
+                  <div class="customer-info">
+                    <div class="customer-name">Yara Hall</div>
+                    <div class="customer-email">yara.h@email.com</div>
+                  </div>
+                  <div class="customer-stats">
+                    <div class="customer-value">$58021</div>
+                    <div class="customer-orders">9 orders</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Customer Segments -->
+            <div class="card scrollable">
+              <h3>Customer Segments</h3>
+              <canvas id="segmentsChart" height="200"></canvas>
+            </div>
+
+            <!-- Recent Customers -->
+            <div class="card">
+              <h3>Recent Customers</h3>
+              <div id="recentCustomers"></div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="grid">
+            <!-- Customer Lifetime Value -->
+            <div class="card">
+              <h3>Customer Lifetime Value</h3>
+              <div class="mini">
+                <div class="mcard">
+                  <div class="muted">Average CLV</div>
+                  <div class="value" id="avgCLV">—</div>
+                </div>
+                <div class="mcard">
+                  <div class="muted">Highest CLV</div>
+                  <div class="value" id="maxCLV">—</div>
+                </div>
+                <div class="mcard">
+                  <div class="muted">Total CLV</div>
+                  <div class="value" id="totalCLV">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Purchase Behavior -->
+            <div class="card scrollable">
+              <h3>Purchase Behavior</h3>
+              <canvas id="behaviorChart" height="200"></canvas>
+            </div>
+
+            <!-- Outstanding Payments -->
+            <div class="card">
+              <h3>Outstanding Payments</h3>
+              <div class="list" id="outstandingPayments"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">© <span id="year"></span> Food Munch — Customer Management Dashboard</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Add modal for adding customer -->
+<div id="customerModal" class="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2>Add New Customer</h2>
+    <form id="addCustomerForm">
+      <div style="margin-bottom:10px;">
+        <input type="text" id="newName" placeholder="Name" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #333;">
+      </div>
+      <div style="margin-bottom:10px;">
+        <input type="email" id="newEmail" placeholder="Email" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #333;">
+      </div>
+      <div style="margin-bottom:10px;">
+        <input type="number" id="newRevenue" placeholder="Revenue" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #333;">
+      </div>
+      <div style="margin-bottom:10px;">
+        <input type="number" id="newOrders" placeholder="Orders" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #333;">
+      </div>
+      <div style="margin-bottom:10px;">
+        <select id="newStatus" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #333;">
+          <option value="active">Active</option>
+          <option value="new">New</option>
+        </select>
+      </div>
+      <div style="margin-bottom:10px;">
+        <select id="newSegment" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #333;">
+          <option value="Regular">Regular</option>
+          <option value="VIP">VIP</option>
+          <option value="New">New</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Add Customer</button>
+    </form>
+  </div>
+</div>
+<div id="scrim" class="scrim"></div>
+
+<script>
+  // Customer data
+  const customers = [
+    { name: "Alice Johnson", email: "alice.j@email.com", revenue: 25450, orders: 45, status: "active", segment: "VIP" },
+    { name: "Bob Smith", email: "bob.smith@email.com", revenue: 22900, orders: 38, status: "active", segment: "Regular" },
+    { name: "Carol Williams", email: "carol.w@email.com", revenue: 31980, orders: 42, status: "active", segment: "Regular" },
+    { name: "David Brown", email: "david.b@email.com", revenue: 17590, orders: 35, status: "active", segment: "Regular" },
+    { name: "Emma Davis", email: "emma.d@email.com", revenue: 16570, orders: 32, status: "active", segment: "Regular" },
+    { name: "Frank Miller", email: "frank.m@email.com", revenue: 12550, orders: 29, status: "active", segment: "Regular" },
+    { name: "Grace Wilson", email: "grace.w@email.com", revenue: 12920, orders: 28, status: "active", segment: "Regular" },
+    { name: "Henry Moore", email: "henry.m@email.com", revenue: 23520, orders: 27, status: "active", segment: "Regular" },
+    { name: "Isabella Taylor", email: "isabella.t@email.com", revenue: 21280, orders: 26, status: "active", segment: "Regular" },
+    { name: "Jack Anderson", email: "jack.a@email.com", revenue: 21200, orders: 24, status: "active", segment: "Regular" },
+    { name: "Karen Thomas", email: "karen.t@email.com", revenue: 11150, orders: 23, status: "active", segment: "Regular" },
+    { name: "Leo Jackson", email: "leo.j@email.com", revenue: 11023, orders: 22, status: "active", segment: "Regular" },
+    { name: "Maria White", email: "maria.w@email.com", revenue: 12150, orders: 21, status: "active", segment: "Regular" },
+    { name: "Nathan Harris", email: "nathan.h@email.com", revenue: 22280, orders: 20, status: "active", segment: "Regular" },
+    { name: "Olivia Martin", email: "olivia.m@email.com", revenue: 32920, orders: 19, status: "active", segment: "Regular" },
+    { name: "Paul Thompson", email: "paul.t@email.com", revenue: 8820, orders: 18, status: "active", segment: "Regular" },
+    { name: "Quinn Garcia", email: "quinn.g@email.com", revenue: 18011, orders: 17, status: "active", segment: "Regular" },
+    { name: "Rachel Martinez", email: "rachel.m@email.com", revenue: 1820, orders: 16, status: "active", segment: "Regular" },
+    { name: "Sam Robinson", email: "sam.r@email.com", revenue: 11780, orders: 15, status: "active", segment: "Regular" },
+    { name: "Tina Clark", email: "tina.c@email.com", revenue: 11750, orders: 14, status: "active", segment: "Regular" },
+    { name: "Uma Rodriguez", email: "uma.r@email.com", revenue: 12720, orders: 13, status: "active", segment: "Regular" },
+    { name: "Victor Lewis", email: "victor.l@email.com", revenue: 13680, orders: 12, status: "active", segment: "Regular" },
+    { name: "Wendy Lee", email: "wendy.l@email.com", revenue: 11650, orders: 11, status: "active", segment: "Regular" },
+    { name: "Xavier Walker", email: "xavier.w@email.com", revenue: 11620, orders: 10, status: "active", segment: "Regular" },
+    { name: "Yara Hall", email: "yara.h@email.com", revenue:10580, orders: 9, status: "active", segment: "Regular" },
+    { name: "Zoe Allen", email: "zoe.a@email.com", revenue: 10550, orders: 8, status: "new", segment: "New" }
+  ];
+
+  // Update KPI values
+  document.getElementById('totalCustomers').textContent = customers.length;
+  document.getElementById('newCustomers').textContent = customers.filter(c => c.status === 'new').length;
+  document.getElementById('activeCustomers').textContent = customers.filter(c => c.status === 'active').length;
+  document.getElementById('churnRate').textContent = '2.1%';
+
+  // Calculate CLV values
+  const totalCLV = customers.reduce((sum, c) => sum + c.revenue, 0);
+  const avgCLV = Math.round(totalCLV / customers.length);
+  const maxCLV = Math.max(...customers.map(c => c.revenue));
+
+  document.getElementById('avgCLV').textContent = `$${avgCLV}`;
+  document.getElementById('maxCLV').textContent = `$${maxCLV}`;
+  document.getElementById('totalCLV').textContent = `$${totalCLV}`;
+
+  // Update year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Initialize charts
+  function initializeCharts() {
+    // Customer Segments Chart
+    const segmentsCtx = document.getElementById('segmentsChart');
+    if (segmentsCtx) {
+      new Chart(segmentsCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Regular', 'VIP', 'New'],
+          datasets: [{
+            data: [152, 15, 25],
+            backgroundColor: ['#22c55e', '#f59e0b', '#38bdf8'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#e5e7eb' }
+            }
+          }
+        }
+      });
+    }
+
+    // Purchase Behavior Chart
+    const behaviorCtx = document.getElementById('behaviorChart');
+    if (behaviorCtx) {
+      new Chart(behaviorCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Orders',
+            data: [245, 152, 138, 265, 148, 298],
+            backgroundColor: '#22c55e',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            title: {
+              display: true,
+              text: 'Monthly Order Trends',
+              color: '#e5e7eb'
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#94a3b8' },
+              grid: {
+                color: 'rgba(255,255,255,.1)',
+                borderColor: 'rgba(255,255,255,.1)'
+              }
+            },
+            x: {
+              ticks: { color: '#94a3b8' },
+              grid: {
+                color: 'rgba(255,255,255,.1)',
+                borderColor: 'rgba(255,255,255,.1)'
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  initializeCharts();
+
+  // Modal and Scrim elements
+  const modal = document.getElementById('customerModal');
+  const scrim = document.getElementById('scrim');
+
+  // Open modal function
+  function openModal() {
+    modal.classList.add('show');
+    scrim.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  // Close modal function
+  function closeModal() {
+    modal.classList.remove('show');
+    scrim.classList.remove('show');
+    document.body.style.overflow = 'auto';
+  }
+
+  // Show add customer modal
+  function showAddCustomerModal() {
+    openModal();
+    // Additional logic to populate modal for adding customer
+  }
+
+  // Outstanding Payments demo data
+  const outstandingPaymentsData = [
+    { name: "Priya Singh", amount: 1250, email: "priya.singh@email.com" },
+    { name: "Rohan Das", amount: 885, email: "rohan.das@email.com" },
+    { name: "Meera Iyer", amount: 690, email: "meera.iyer@email.com" }
+  ];
+  function renderOutstandingPayments() {
+    const el = document.getElementById('outstandingPayments');
+    el.innerHTML = outstandingPaymentsData.map(
+      c => `<div class="row"><span>${c.name} <span class="muted" style="font-size:11px;">(${c.email})</span></span><span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;">₹${c.amount}</span></div>`
+    ).join('');
+  }
+
+  // Add Customer Modal logic
+  function openModal() {
+    document.getElementById('customerModal').classList.add('show');
+    document.getElementById('scrim').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('customerModal').classList.remove('show');
+    document.getElementById('scrim').classList.remove('show');
+    document.body.style.overflow = '';
+    document.getElementById('addCustomerForm').reset();
+  }
+  function showAddCustomerModal() {
+    openModal();
+  }
+
+  // Add new customer to the list and update KPIs
+  document.getElementById('addCustomerForm').onsubmit = function(e) {
+    e.preventDefault();
+    const name = document.getElementById('newName').value;
+    const email = document.getElementById('newEmail').value;
+    const revenue = parseInt(document.getElementById('newRevenue').value, 10);
+    const orders = parseInt(document.getElementById('newOrders').value, 10);
+    const status = document.getElementById('newStatus').value;
+    const segment = document.getElementById('newSegment').value;
+    const newCustomer = { name, email, revenue, orders, status, segment };
+
+    // Add to customers array and re-sort by revenue
+    customers.push(newCustomer);
+    customers.sort((a, b) => b.revenue - a.revenue);
+
+    // Add to recent customers at the top
+    recentCustomersData.unshift({
+      name,
+      email,
+      revenue,
+      orders
+    });
+    // Keep only latest 10
+    if (recentCustomersData.length > 10) recentCustomersData = recentCustomersData.slice(0, 10);
+
+    // Update Top Customers list
+    renderTopCustomers();
+
+    // Update Recent Customers list
+    renderRecentCustomers();
+
+    // Update KPIs
+    updateKPIs();
+
+    closeModal();
+  };
+
+  // Render Top Customers (replace $ with ₹)
+  function renderTopCustomers() {
+    const el = document.getElementById('topCustomers');
+    el.innerHTML = customers.slice(0, 25).map((c, i) => `
+      <div class="customer-card">
+        <div class="customer-avatar">${c.name.split(' ').map(w=>w[0]).join('')}${i+1}</div>
+        <div class="customer-info">
+          <div class="customer-name">${c.name}</div>
+          <div class="customer-email">${c.email}</div>
+        </div>
+        <div class="customer-stats">
+          <div class="customer-value">₹${c.revenue.toLocaleString()}</div>
+          <div class="customer-orders">${c.orders} orders</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Update KPIs (replace $ with ₹)
+  function updateKPIs() {
+    document.getElementById('totalCustomers').textContent = customers.length;
+    document.getElementById('newCustomers').textContent = customers.filter(c => c.status === 'new').length;
+    document.getElementById('activeCustomers').textContent = customers.filter(c => c.status === 'active').length;
+    document.getElementById('churnRate').textContent = '2.1%';
+    // CLV
+    const totalCLV = customers.reduce((sum, c) => sum + c.revenue, 0);
+    const avgCLV = Math.round(totalCLV / customers.length);
+    const maxCLV = Math.max(...customers.map(c => c.revenue));
+    document.getElementById('avgCLV').textContent = `₹${avgCLV}`;
+    document.getElementById('maxCLV').textContent = `₹${maxCLV}`;
+    document.getElementById('totalCLV').textContent = `₹${totalCLV}`;
+  }
+
+  // Outstanding Payments (replace $ with ₹)
+  function renderOutstandingPayments() {
+    const el = document.getElementById('outstandingPayments');
+    el.innerHTML = outstandingPaymentsData.map(
+      c => `<div class="row"><span>${c.name} <span class="muted" style="font-size:11px;">(${c.email})</span></span><span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;">₹${c.amount}</span></div>`
+    ).join('');
+  }
+
+  // Recent Customers data (10 new members)
+  let recentCustomersData = [
+    { name: "Aarav Patel", email: "aarav.patel@email.com", revenue: 9500, orders: 12 },
+    { name: "Saanvi Sharma", email: "saanvi.sharma@email.com", revenue: 8700, orders: 11 },
+    { name: "Vivaan Gupta", email: "vivaan.gupta@email.com", revenue: 8200, orders: 10 },
+    { name: "Anaya Singh", email: "anaya.singh@email.com", revenue: 7800, orders: 9 },
+    { name: "Aditya Kumar", email: "aditya.kumar@email.com", revenue: 7600, orders: 8 },
+    { name: "Ishaan Verma", email: "ishaan.verma@email.com", revenue: 7200, orders: 7 },
+    { name: "Diya Joshi", email: "diya.joshi@email.com", revenue: 7000, orders: 6 },
+    { name: "Kabir Mehra", email: "kabir.mehra@email.com", revenue: 6000, orders: 5 },
+    { name: "Aanya Reddy", email: "aanya.reddy@email.com", revenue: 6500, orders: 4 },
+    { name: "Reyansh Nair", email: "reyansh.nair@email.com", revenue: 6300, orders: 3 }
+  ];
+
+  function renderRecentCustomers() {
+    const el = document.getElementById('recentCustomers');
+    el.innerHTML = recentCustomersData.slice(0, 10).map((c, i) => `
+      <div class="customer-card">
+        <div class="customer-avatar">${c.name.split(' ').map(w=>w[0]).join('')}${i+1}</div>
+        <div class="customer-info">
+          <div class="customer-name">${c.name}</div>
+          <div class="customer-email">${c.email}</div>
+        </div>
+        <div class="customer-stats">
+          <div class="customer-value">₹${c.revenue.toLocaleString()}</div>
+          <div class="customer-orders">${c.orders} orders</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Event listeners
+  document.getElementById('addCustomerBtn').addEventListener('click', showAddCustomerModal);
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+  });
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    document.body.classList.toggle('dark-theme');
+  });
+  document.getElementById('clearSearch').addEventListener('click', () => {
+    document.getElementById('searchInput').value = '';
+  });
+  document.getElementById('scrim').addEventListener('click', closeModal);
+
+  // On load, render lists and KPIs
+  renderTopCustomers();
+  renderOutstandingPayments();
+  renderRecentCustomers();
+  updateKPIs();
+  initializeCharts();
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+<!-- ...existing code... -->
+<script src="customer.js"></script> <!-- Link to your JavaScript file -->
+</body>
+</html>

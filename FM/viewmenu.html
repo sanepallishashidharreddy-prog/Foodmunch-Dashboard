@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Your Selected Menu</title>
+  <link rel="stylesheet" href="styless.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: white;
+      background-color: #fff8e1;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #ffffffaa;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 15px 0;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      border-left: 5px solid #ffc107;
+    }
+    #deliveryFormSection {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn-success {
+      margin-top: 20px !important;
+      margin-bottom: 20px !important;
+    }
+
+
+    .menu-item-name {
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+    .total-container {
+      text-align: right;
+      font-size: 1.3rem;
+      margin-top: 30px;
+      border-top: 1px solid #ccc;
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Your Menu Items</h1>
+    <div id="selectedItems"></div>
+    <div class="total-container">
+      Total: ₹<span id="totalAmount">0</span>
+    </div>
+    <button class="btn custom-outline-button" onclick="localStorage.removeItem('cartItems'); location.reload();">
+  Clear Cart
+</button>
+
+  </div>
+<div style="display: flex; justify-content: center; align-items: center; height: auto; margin: 0; padding: 0;">
+  <button class="btn custom-button-order btn-lg" onclick="showDeliveryForm()">Order Now</button>
+</div>
+<!-- Delivery Details Form -->
+<div id="deliveryFormSection" style="display: none;">
+  <h3>Delivery Details</h3>
+  <form id="deliveryForm">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" class="form-control" id="fullName" required>
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="tel" class="form-control" id="phone" pattern="[0-9]{10}" required>
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <textarea class="form-control" id="address" rows="2" required></textarea>
+    </div>
+    <div class="form-group">
+      <label>Landmark (Optional)</label>
+      <input type="text" class="form-control" id="landmark">
+    </div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select class="form-control" id="paymentMethod" required>
+        <option value="">Select</option>
+        <option>Cash on Delivery</option>
+        <option>UPI</option>
+        <option>Credit/Debit Card</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="placeOrder()">Place Order</button>
+  </form>
+</div>
+
+
+
+  <script>
+  const items = JSON.parse(localStorage.getItem("cartItems") || "[]");
+  const itemsContainer = document.getElementById("selectedItems");
+  const totalAmount = document.getElementById("totalAmount");
+  let total = 0;
+
+  items.forEach(item => {
+  const div = document.createElement("div");
+  div.className = "menu-item";
+  div.style.display = "flex";
+  div.style.alignItems = "center";
+  div.style.gap = "10px";
+
+div.innerHTML = `
+  <div style="display:flex; align-items:center; gap:15px; flex:1;">
+    <img src="${item.img}" width="80" height="80" style="border-radius:8px; object-fit:cover;">
+    <div>
+      <span class='menu-item-name'>${item.name}</span><br>
+      <span>₹${item.price}</span><br>
+      <span style="color:#f39c12;">★ ${item.rating || '4.5'}</span>
+    </div>
+  </div>
+  <div style="text-align:right; min-width:120px;">
+    <span>${item.count} × ₹${item.price} = <b>₹${item.price * item.count}</b></span>
+  </div>
+`;
+
+
+  itemsContainer.appendChild(div);
+  total += item.price * item.count;
+});
+
+
+  totalAmount.innerText = total;
+
+function showDeliveryForm() {
+  document.getElementById("deliveryFormSection").style.display = "block";
+  document.getElementById("deliveryFormSection").scrollIntoView({ behavior: "smooth" });
+}
+
+function placeOrder() {
+  const name = document.getElementById("fullName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const payment = document.getElementById("paymentMethod").value;
+
+  if (!name || !phone || !address || !payment) {
+    alert("Please fill in all required fields!");
+    return;
+  }
+
+  // Change button text & disable it
+  const orderBtn = document.querySelector("#deliveryForm button");
+  orderBtn.textContent = "✅ Order Placed Successfully";
+  orderBtn.classList.remove("btn-primary");
+  orderBtn.classList.add("btn-success");
+  orderBtn.disabled = true;
+
+  // Clear cart
+  localStorage.removeItem("cartItems");
+
+  // Optional: Redirect after 2 seconds
+  
+}
+
+</script>
+
+</body>
+</html>

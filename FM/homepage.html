@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous"/>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/fac54f0bd8.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="styless.css">
+    <meta charset="UTF-8">
+  <title>Watch Video Example</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+     :root{--bg:#0b0b0d;--card:#111;--accent:#ff6f61;--accent2:#ffcc70;--muted:#b7b9c3}
+   footer.site-footer{margin:48px auto 0;padding:56px 20px 24px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.32));border-top:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
+    footer.site-footer::before{content:"";position:absolute;inset:0;background:radial-gradient(1200px 400px at -10% -40%,rgba(255,111,97,.25),transparent 60%),radial-gradient(900px 300px at 110% -30%,rgba(255,204,112,.18),transparent 60%);pointer-events:none}
+    .footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:28px}
+    @media(max-width:980px){.footer-inner{grid-template-columns:1fr 1fr;gap:22px}}
+    @media(max-width:560px){.footer-inner{grid-template-columns:1fr}}
+    .footer-brand{display:flex;flex-direction:column;gap:10px}
+    .footer-logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:800}
+    .footer-title{font-weight:800;letter-spacing:.3px}
+    .footer-text{color:var(--muted);line-height:1.6}
+    .footer-links{display:grid;gap:10px}
+    .footer-links a{color:#fff;text-decoration:none;opacity:.85;transition:.25s ease}
+    .footer-links a:hover{opacity:1;transform:translateX(4px)}
+    .newsletter{display:flex;flex-direction:column;gap:10px}
+    .newsletter input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;outline:none}
+    .newsletter input::placeholder{color:rgba(255,255,255,.55)}
+    .newsletter button{padding:12px 14px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111;font-weight:800;cursor:pointer}
+    .footer-social{display:flex;gap:10px;margin-top:10px}
+    .footer-social a{width:38px;height:38px;border-radius:999px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);transition:.25s}
+    .footer-social a:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}
+    .footer-bottom{max-width:1200px;margin:22px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+    @media(max-width:680px){.footer-bottom{flex-direction:column;gap:10px;text-align:center}}
+    footer.site-footer {
+background-color: #1A4452; /* matches hero/specials */
+  padding: 56px 20px 24px;
+  color: #fff;
+  position: relative;
+}
+
+.gallery-heading {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #183b56;
+  }
+  .gallery-subheading {
+    font-size: 1.2rem;
+    color: #666;
+  }
+  .food-card {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    background: #fff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+  }
+  .food-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+  }
+  .food-img {
+    height: 220px;
+    object-fit: cover;
+  }
+  .food-info h5 {
+    font-weight: bold;
+    color: #bf360c;
+  }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top">
+      <div class="container">
+        <a class="navbar-brand" href="#">
+          <img
+            src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/food-munch-img.png"
+            class="food-munch-logo"
+          />
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+          <div class="navbar-nav ml-auto">
+            <a class="nav-link active" id="navItem1" href="#wcuSection">
+              Why Choose Us?
+              <span class="sr-only">(current)</span>
+            </a>
+            <a class="nav-link" href="#exploreMenuSection" id="navItem2">Explore Menu</a>
+            <a class="nav-link" href="#deliveryPaymentSection" id="navItem3">Delivery & Payment</a>
+            <a class="nav-link" href="#followUsSection" id="navItem4">Follow Us</a>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
+                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span id="navProfileName">Profile</span>
+              </a>
+              <div class="dropdown-menu dropdown-menu-right" aria-labelledby="profileDropdown">
+                <h6 class="dropdown-header" id="dropdownProfileName">John Doe</h6>
+                <p class="dropdown-item-text mb-0" id="dropdownProfileEmail">johndoe@example.com</p>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-danger" href="#" onclick="logout()">Logout</a>
+              </div>
+            </li>
+
+        </div>
+      </div>
+    </nav>
+    <div class="banner-section-bg-container d-flex justify-content-center flex-column">
+      <div class="container mt-5 pt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+      
+
+          <div class="d-flex justify-content-center my-4">
+  <div class="input-group" style="max-width: 500px; width: 100%;">
+    <div class="position-relative flex-grow-1">
+      <input type="text" class="form-control" id="searchInput" placeholder="Search menu items..." oninput="toggleClearBtn()">
+      <span id="clearBtn" onclick="clearSearch()">✖</span>
+    </div>
+    <div class="input-group-append">
+      <button class="btn btn-outline-primary" onclick="handleSearch()">Search</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+        </div>
+      </div>
+      <div id="searchResults"></div>
+      </div>
+      <div class="text-center">
+        <h1 class="banner-heading mb-3">Get Delicious Food Anytime</h1>
+        <p class="banner-caption mb-4">Eat Smart & Healthy</p>
+        <div id="orderNowSection" class="cart-container">
+          <button class="custom-button go-to-cart-btn" onclick="window.location.href='viewmenu.html'">Cart</button>
+        </div>
+        <button class="custom-outline-button order-now-btn" onclick="window.location.href='overview.html'">
+          Explore 
+        </button>
+
+      </div>
+    </div>
+    <div class="wcu-section pt-5 pb-5" id="wcuSection">
+      <div class="container">
+        <div class="row">
+          <div class="col-12 text-center">
+            <h1 class="wcu-section-heading">Why Choose Us?</h1>
+            <p class="wcu-section-description">
+              We use both original recipes and classic versions of famous food
+              items.
+            </p>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="wcu-card p-3 mb-3" id="foodServiceCard" onclick="toggleReviews()">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/food-serve.png"
+                class="wcu-card-image"
+              />
+              <h1 class="wcu-card-title mt-3">Food Service</h1>
+              <p class="wcu-card-description">
+                Experience fine dining at the comfort of your home. All our
+                orders are carefully packed and arranged to give you the nothing
+                less than perfect.
+              </p>
+              <!-- New Reviews Section -->
+              <div class="food-service-reviews mt-3 p-3 bg-light rounded" style="display: none;">
+                <h2 class="reviews-heading">Customer Reviews</h2>
+
+                <div class="review-item">
+                  <p class="review-text">"The food was amazing and delivered so fast! Highly recommend the pasta."</p>
+                  <p class="reviewer-name">- Jane Doe</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">"Excellent service and the fresh salads are a game-changer. Will order again!"</p>
+                  <p class="reviewer-name">- John Smith</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">"Loved the packaging and the quality of the ingredients. A truly delightful experience."</p>
+                  <p class="reviewer-name">- Emily White</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">"Quick service, tasty food, and the best biryani in town!"</p>
+                  <p class="reviewer-name">- Rahul Mehra</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">"Perfect for family dinners! Everyone loved it."</p>
+                  <p class="reviewer-name">- Sneha Kulkarni</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">"Superb packaging and even better taste. I’m impressed!"</p>
+                  <p class="reviewer-name">- Karan Patel</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="wcu-card p-3 mb-3" id="freshFoodCard" onclick="toggleFreshItems()">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/fruits-img.png"
+                class="wcu-card-image"
+              />
+              <h1 class="wcu-card-title mt-3">Fresh Food</h1>
+              <p class="wcu-card-description">
+                The Fresh Food group provides fresh-cut fruits and vegetables
+                directly picked from our partner farms and farm houses so that
+                you always get them tree to plate.
+              </p>
+             <div class="fresh-food-items mt-3 p-3 bg-light rounded" style="display: none;">
+                <h2 class="reviews-heading">Fresh Picks</h2>
+
+                <div class="review-item">
+                  <p class="review-text">🥬 Organic Spinach - straight from local farms</p>
+                  <p class="reviewer-name">Available: 500g Pack</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">🍅 Juicy Tomatoes - pesticide-free and fresh</p>
+                  <p class="reviewer-name">Available: 1kg Pack</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">🥕 Carrots - crunchy, sweet, and vitamin-rich</p>
+                  <p class="reviewer-name">Available: 500g Pack</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">🍓 Strawberries - hand-picked and sweet</p>
+                  <p class="reviewer-name">Available: 250g Pack</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+           <div class="wcu-card p-3 mb-3" id="bestOffersCard" onclick="toggleBestOffers()">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/offers-img.png"
+                class="wcu-card-image"
+              />
+              <h1 class="wcu-card-title mt-3">Best Offers</h1>
+              <p class="wcu-card-description">
+                Food Coupons & Offers upto
+                <span class="offers">50% OFF</span>
+                and Exclusive Promo Codes on All Online Food Orders.
+              </p>
+              <div class="best-offers-section mt-3 p-3 bg-light rounded" style="display: none;">
+                <h2 class="reviews-heading">Combo Offers</h2>
+
+                <div class="review-item">
+                  <p class="review-text">🍕 Pizza Combo - 1 Large Pizza + 2 Cokes at ₹399</p>
+                  <p class="reviewer-name">Limited Time Only</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">🍔 Burger Duo - 2 Burgers + Fries + Drink at ₹299</p>
+                  <p class="reviewer-name">Weekend Special</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">🍱 Family Feast - Biryani + Curry + Roti + Dessert at ₹499</p>
+                  <p class="reviewer-name">Ideal for 4</p>
+                </div>
+
+                <div class="review-item">
+                  <p class="review-text">🥗 Healthy Box - Salad + Juice + Fruit Bowl at ₹199</p>
+                  <p class="reviewer-name">Daily Detox Offer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="explore-menu-section pt-5 pb-5" id="exploreMenuSection">
+      <div class="container">
+        <div class="row">
+          <div class="col-12">
+            <h1 class="menu-section-heading">Explore Menu</h1>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="shadow menu-item-card p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-ginger-fried-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Non-Veg Starters</h1>
+              <a href="nonveg.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="shadow menu-item-card p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-veg-starters-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Veg Starters</h1>
+               <a href="veg.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="menu-item-card shadow p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-soup-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Soups</h1>
+              <a href="soups.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="menu-item-card shadow p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-grilled-seafood-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Fish & Sea food</h1>
+              <a href="fish.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="menu-item-card shadow p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-hyderabadi-biryani-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Main Course</h1>
+              <a href="maincourse.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="menu-item-card shadow p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-mushroom-noodles-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Noodles</h1>
+              <a href="noodles.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="menu-item-card shadow p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-gluten-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Salads</h1>
+              <a href="salads.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="menu-item-card shadow p-3 mb-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/em-coffee-bourbon-img.png"
+                class="menu-item-image w-100"
+              />
+              <h1 class="menu-card-title">Desserts</h1>
+              <a href="desserts.html" class="menu-item-link">
+                View All
+                <svg width="16px" height="16px" viewBox="0 0 16 16" class="bi bi-arrow-right" fill="#d0b200" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="healthy-food-section pt-5 pb-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 col-md-5">
+        <div class="text-center">
+          <img
+            src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/healthy-food-plate-img.png"
+            class="healthy-food-section-img"
+          />
+        </div>
+      </div>
+
+      <div class="col-12 col-md-7">
+        <h1 class="healthy-food-section-heading">
+          Fresh, Healthy, Organic, Delicious Fruits
+        </h1>
+
+        <!-- Auto Sliding Carousel -->
+        <div id="infoCarousel" class="carousel slide" data-ride="carousel" data-interval="3000">
+          <div class="carousel-inner">
+
+            <div class="carousel-item active">
+              <p class="healthy-food-section-description">
+                Say no to harmful chemicals and go fully organic with our range
+                of fresh fruits and veggies. Pamper your body and your senses
+                with the true and unadulterated gifts from mother nature.
+              </p>
+            </div>
+
+            <div class="carousel-item">
+              <p class="healthy-food-section-description">
+                🌱 100% Organic Farming: All our products are grown without the
+                use of pesticides, ensuring natural freshness.
+              </p>
+            </div>
+
+            <div class="carousel-item">
+              <p class="healthy-food-section-description">
+                🍎 Wide Variety: From apples to exotic berries, we bring you
+                seasonal fruits directly from farmers.
+              </p>
+            </div>
+
+            <div class="carousel-item">
+              <p class="healthy-food-section-description">
+                🚚 Fast Delivery: Get farm-fresh fruits delivered to your
+                doorstep with zero compromises on quality.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra Info Below Carousel -->
+        <div class="mt-4">
+          
+          <ul class="healthy-food-section-description">
+            <li>✅ Freshly harvested fruits and vegetables</li>
+            <li>✅ Trusted by 10,000+ happy customers</li>
+            <li>✅ Affordable pricing with premium quality</li>
+            <li>✅ Eco-friendly packaging to reduce waste</li>
+          </ul>
+          <p class="healthy-food-section-description">
+            We believe that health begins with what you eat. That’s why our mission
+            is to make fresh and organic produce accessible to everyone.  
+            From farms to your plate — we bring nature’s best, with love and care. 🌍💚
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- New Animated Food Gallery Slider Section -->
+<div class="food-gallery-section pt-5 pb-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h1 class="gallery-heading">🍴 Our Special Food Gallery</h1>
+      <p class="gallery-subheading">Handpicked flavors crafted with love & freshness</p>
+    </div>
+
+    <div id="foodGalleryCarousel" class="carousel slide" data-ride="carousel" data-interval="3000">
+      <div class="carousel-inner">
+
+        <!-- Slide 1 -->
+        <div class="carousel-item active">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561703/Chicken-65-3-scaled_pcxd3b.jpg" class="food-img w-100" alt="Chicken 65">
+                <div class="food-info p-3">
+                  <h5>Chicken 65</h5>
+                  <p>Spicy deep-fried chicken bites with South Indian flavors.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561703/chili_chiken_qd5tem.jpg" class="food-img w-100" alt="Chilli Chicken">
+                <div class="food-info p-3">
+                  <h5>Chilli Chicken</h5>
+                  <p>Indo-Chinese style with peppers and tangy sauces.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561087/Butter-Chicken_k3mj3b.jpg" class="food-img w-100" alt="Butter Chicken">
+                <div class="food-info p-3">
+                  <h5>Butter Chicken</h5>
+                  <p>Creamy, buttery curry with rich tomato gravy.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="carousel-item">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561704/OIP_ay3q1z.jpg" class="food-img w-100" alt="Tandoori Chicken">
+                <div class="food-info p-3">
+                  <h5>Tandoori Chicken</h5>
+                  <p>Char-grilled chicken with smoky & spicy marinade.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561703/chicken-lollipop-1021x1536_btchtp.jpg" class="food-img w-100" alt="Chicken Lollipop">
+                <div class="food-info p-3">
+                  <h5>Chicken Lollipop</h5>
+                  <p>Crispy fried drumsticks with spicy coating.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561309/ChickenStarter3_wxrodk.webp" class="food-img w-100" alt="Chicken Manchurian">
+                <div class="food-info p-3">
+                  <h5>Chicken Manchurian</h5>
+                  <p>Tangy Indo-Chinese delight with rich gravy.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="carousel-item">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561087/grilled-chicken-half-baked-chicken-with-lemon-spices-delicious-juicy-chicken-grilled-poultry_811830-832_xwu9gv.avif" class="food-img w-100" alt="Grilled Chicken">
+                <div class="food-info p-3">
+                  <h5>Grilled Chicken</h5>
+                  <p>Juicy grilled chicken with lemon & herbs.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561087/Chinese-Pepper-Chicken3-1024x1024_ahchkn.jpg" class="food-img w-100" alt="Pepper Chicken">
+                <div class="food-info p-3">
+                  <h5>Pepper Chicken</h5>
+                  <p>Black pepper-infused spicy chicken curry.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561088/Kadai-Chicken-1_zx6kx5.jpg" class="food-img w-100" alt="Kadai Chicken">
+                <div class="food-info p-3">
+                  <h5>Kadai Chicken</h5>
+                  <p>North Indian curry cooked with bell peppers & spices.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="carousel-item">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754560982/fried-chicken-fried-chicken-photograph-fried-chicken-menu-grilled-chicken-food-photograph-food_720563-2698_z4kaqd.jpg" class="food-img w-100" alt="Fried Chicken">
+                <div class="food-info p-3">
+                  <h5>Fried Chicken</h5>
+                  <p>Golden fried chicken with crispy coating.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561087/Butter-Chicken_k3mj3b.jpg" class="food-img w-100" alt="Butter Chicken">
+                <div class="food-info p-3">
+                  <h5>Paneer Butter Masala</h5>
+                  <p>Rich creamy curry made with fresh paneer.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <div class="food-card">
+                <img src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754561704/OIP_ay3q1z.jpg" class="food-img w-100" alt="Fish Fry">
+                <div class="food-info p-3">
+                  <h5>Fish Fry</h5>
+                  <p>Spicy fried fish served with onion rings.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Controls -->
+      <a class="carousel-control-prev" href="#foodGalleryCarousel" role="button" data-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </a>
+      <a class="carousel-control-next" href="#foodGalleryCarousel" role="button" data-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </a>
+    </div>
+  </div>
+</div>
+
+
+
+
+    <div class="delivery-and-payment-section pt-5 pb-5" id="deliveryPaymentSection">
+      <div class="container">
+        <div class="row">
+          <div class="col-12 col-md-5 order-1 order-md-2">
+            <div class="text-center">
+              <img
+                src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754634074/food-delivery-green-poster-oi97lp6ogs4prjzx_q4faew.jpg"
+                class="delivery-and-payment-section-img"
+              />
+            </div>
+          </div>
+          <div class="col-12 col-md-7 order-2 order-md-1">
+            <h1 class="delivery-and-payment-section-heading">
+              Delivery and Payment
+            </h1>
+            <p class="delivery-and-payment-section-description">
+              Enjoy hassle-free payment with the plenitude of payment options
+              available for you. Get live tracking and locate your food on a
+              live map. It's quite a sight to see your food arrive to your door.
+              Plus, you get a 5% discount on every order every time you pay
+              online.
+            </p>
+            
+            <div class="mt-3">
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/visa-card-img.png"
+                class="payment-card-img"
+              />
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/master-card-img.png"
+                class="payment-card-img"
+              />
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/paypal-card-img.png"
+                class="payment-card-img"
+              />
+              <img
+                src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/american-express-img.png"
+                class="payment-card-img"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="thanking-customers-section pt-5 pb-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-12 col-md-7 d-flex flex-column justify-content-center">
+            <h1 class="thanking-customers-section-heading">
+              Thank you for the warm welcome.
+
+            </h1>
+            
+            <div class="d-md-none">
+              <img
+                src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754633288/namaste-greeting-graphic-tre21bwdybxb6cdr-tre21bwdybxb6cdr_cfmbis.png"
+                class="thanking-customers-section-img"
+              />
+            </div>
+            
+          </div>
+          <div class="col-12 col-md-5 d-none d-md-block">
+            <img
+              src="https://res.cloudinary.com/dmfukz5tf/image/upload/v1754633288/namaste-greeting-graphic-tre21bwdybxb6cdr-tre21bwdybxb6cdr_cfmbis.png"
+              class="thanking-customers-section-img"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+     <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">🍽</div>
+        <div class="footer-title">FoodMunch</div>
+        <p class="footer-text">Next‑gen food ordering with interactive 3D previews and chef‑curated specials delivered fast.</p>
+        <div class="footer-social" aria-label="Social links">
+          <a href="#" title="Instagram" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z" stroke="white" opacity=".9"/><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke="white" opacity=".9"/><circle cx="18" cy="6" r="1" fill="white"/></svg>
+          </a>
+          <a href="#" title="X" aria-label="X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3l18 18M3 21 21 3" stroke="white" opacity=".9"/></svg>
+          </a>
+          <a href="#" title="YouTube" aria-label="YouTube">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="6" width="20" height="12" rx="3" stroke="white" opacity=".9"/><path d="M10 9l6 3-6 3V9Z" fill="white"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-title">Company</div>
+        <div class="footer-links">
+          <a href="#" data-toggle="modal" data-target="#aboutUsModal">About Us</a>
+          <a href="#" data-toggle="modal" data-target="#careersModal">Careers</a>
+          <a href="#" data-toggle="modal" data-target="#joinUsModal">Join Us</a>
+          <a href="#" data-toggle="modal" data-target="#partnerModal">Partner With Us</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-title">Support</div>
+        <div class="footer-links">
+          <a href="#" data-toggle="modal" data-target="#helpCenterModal">Help Center</a>
+          <a href="#" data-toggle="modal" data-target="#trackOrderModal">Track Order</a>
+          <a href="#" data-toggle="modal" data-target="#refundsModal">Refunds</a>
+          <a href="#" data-toggle="modal" data-target="#termsModal">Terms & Policy</a>
+        </div>
+      </div>
+
+      
+    </div>
+
+   
+  </footer>
+
+
+  <div class="modal fade" id="joinUsModal" tabindex="-1" role="dialog" aria-labelledby="joinUsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="joinUsModalLabel">Join Us at FoodMunch</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/1250/1250615.png" 
+               alt="Join Us Icon" width="80">
+        </div>
+        <p>
+          We’re always excited to welcome passionate individuals to the FoodMunch family.  
+          Whether you’re a foodie, tech enthusiast, or logistics expert, there’s a place for you here!
+        </p>
+        <p>
+          🌟 Opportunities Include:<br>
+          • Delivery Partners<br>
+          • Customer Support Associates<br>
+          • Marketing & Sales Roles<br>
+          • Tech & Product Development  
+        </p>
+        <p>
+          🚀 Why join us?<br>
+          • Fun and collaborative work environment<br>
+          • Learning & growth opportunities<br>
+          • Attractive compensation & perks  
+        </p>
+        <p>
+          📩 Interested? Send your details to: <a href="mailto:joinus@foodmunch.com">joinus@foodmunch.com</a>  
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+  <!-- Partner With Us Modal -->
+<div class="modal fade" id="partnerModal" tabindex="-1" role="dialog" aria-labelledby="partnerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="partnerModalLabel">Partner With FoodMunch</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+        <div class="text-center mb-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" 
+               alt="Partner Icon" width="80">
+        </div>
+        
+        <p>
+          At <strong>FoodMunch</strong>, we’re always looking for quality partners to grow our network.  
+          Join us to expand your business and reach more customers efficiently.
+        </p>
+        
+        <h6>Benefits of Partnering With Us</h6>
+        <ul>
+          <li>Access to a large customer base through our platform.</li>
+          <li>Seamless order management & delivery integration.</li>
+          <li>Marketing & promotional support to boost sales.</li>
+          <li>Transparent reporting & analytics for business growth.</li>
+        </ul>
+        
+        <p>
+          Interested? Fill out the form below or contact us at  
+          <a href="mailto:partners@foodmunch.com">partners@foodmunch.com</a>  
+          and our team will reach out to you.
+        </p>
+
+        <form>
+          <div class="form-group">
+            <label for="partnerName">Name / Business Name</label>
+            <input type="text" class="form-control" id="partnerName" placeholder="Enter your name or business name" required>
+          </div>
+          <div class="form-group">
+            <label for="partnerEmail">Email</label>
+            <input type="email" class="form-control" id="partnerEmail" placeholder="Enter your email" required>
+          </div>
+          <div class="form-group">
+            <label for="partnerMessage">Message</label>
+            <textarea class="form-control" id="partnerMessage" rows="3" placeholder="Tell us more about your business or proposal"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+        
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="modal fade" id="termsModal" tabindex="-1" role="dialog" aria-labelledby="termsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="termsModalLabel">Terms & Policy</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+        <div class="text-center mb-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/1828/1828859.png" 
+               alt="Terms Icon" width="70">
+        </div>
+        
+        <h6>1. General</h6>
+        <p>
+          By using <strong>FoodMunch</strong>, you agree to abide by these Terms & Policies.  
+          These terms govern your access and use of our platform.
+        </p>
+        
+        <h6>2. Ordering & Payment</h6>
+        <p>
+          • All orders placed are subject to availability.<br>
+          • Payments can be made via UPI, Credit/Debit Cards, Net Banking, or Cash on Delivery.<br>
+          • FoodMunch reserves the right to cancel an order if fraudulent activity is suspected.  
+        </p>
+        
+        <h6>3. Cancellations & Refunds</h6>
+        <p>
+          • Orders canceled before preparation starts are fully refundable.<br>
+          • Refunds will be processed within 5–7 business days to the original payment method.<br>
+          • Certain conditions (wrong address, late cancellations) may not qualify for refunds.  
+        </p>
+        
+        <h6>4. Privacy Policy</h6>
+        <p>
+          • Your personal information (name, address, phone, payment details) is kept secure.<br>
+          • We do not share your data with third parties, except for processing orders and deliveries.<br>
+          • By using FoodMunch, you consent to our data collection & cookie usage policies.  
+        </p>
+        
+        <h6>5. Liability</h6>
+        <p>
+          FoodMunch shall not be held responsible for delays due to weather, traffic, or unforeseen circumstances.  
+        </p>
+        
+        <h6>6. Updates</h6>
+        <p>
+          These terms may be updated periodically. Please review them regularly to stay informed.  
+        </p>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="modal fade" id="refundsModal" tabindex="-1" role="dialog" aria-labelledby="refundsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="refundsModalLabel">Refunds & Cancellations</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/992/992651.png" 
+               alt="Refund Icon" width="70">
+        </div>
+        <p>
+          At <strong>FoodMunch</strong>, customer satisfaction is our top priority.  
+          If you face any issues with your order, we’re here to help you with refunds and cancellations.  
+        </p>
+        <p>
+          💡 <strong>Refund Policy:</strong><br>
+          • Orders canceled <em>before preparation</em> are fully refundable.<br>
+          • If the food quality is not satisfactory, please contact us within <strong>1 hour</strong> of delivery.<br>
+          • Refunds will be processed to your original payment method within <strong>5–7 business days</strong>.  
+        </p>
+        <p>
+          ❌ <strong>Non-Refundable Cases:</strong><br>
+          • Orders canceled after preparation has started.<br>
+          • Incorrect delivery address entered by the customer.<br>
+          • Delays caused by unforeseen weather/traffic conditions.  
+        </p>
+        <p>
+          📩 For refund requests, please email us at  
+          <a href="mailto:refunds@foodmunch.com">refunds@foodmunch.com</a>  
+          or call <strong>+91 98765 43211</strong>.
+        </p>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="modal fade" id="trackOrderModal" tabindex="-1" role="dialog" aria-labelledby="trackOrderModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="trackOrderModalLabel">Track Your Order</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/2920/2920244.png" 
+               alt="Track Order Icon" width="80">
+        </div>
+        <p>
+          Enter your <strong>Order ID</strong> below to check the latest status of your order.
+        </p>
+        <form id="trackOrderForm">
+          <div class="form-group">
+            <label for="orderId">Order ID</label>
+            <input type="text" class="form-control" id="orderId" placeholder="Enter your order ID" required>
+          </div>
+          <button type="submit" class="btn btn-warning">Track</button>
+        </form>
+        <div id="orderStatus" class="mt-3" style="display:none;">
+          <div class="alert alert-info">🔄 Fetching your order details...</div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<script>
+  // Simple tracking simulation
+  document.getElementById("trackOrderForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const orderId = document.getElementById("orderId").value.trim();
+    const statusBox = document.getElementById("orderStatus");
+    if(orderId) {
+      statusBox.style.display = "block";
+      statusBox.innerHTML = `<div class="alert alert-success">
+        ✅ Order <strong>#${orderId}</strong> is on the way! 🚚<br>
+        Estimated delivery: 30 minutes.
+      </div>`;
+    }
+  });
+</script>
+
+
+
+  <div class="modal fade" id="helpCenterModal" tabindex="-1" role="dialog" aria-labelledby="helpCenterModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="helpCenterModalLabel">Help Center</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/1828/1828919.png" 
+               alt="Help Center Icon" width="70">
+        </div>
+        <p>
+          Welcome to the <strong>FoodMunch Help Center</strong>.  
+          We’re here to assist you with any questions or issues you may have.  
+        </p>
+        <p>
+          ❓ <strong>Frequently Asked Questions:</strong><br>
+          • How do I track my order?<br>
+          • What payment methods are supported?<br>
+          • How do I update my delivery address?<br>
+          • Can I cancel or modify my order?  
+        </p>
+        <p>
+          📞 <strong>Customer Support:</strong><br>
+          • Phone: +91 98765 43210<br>
+          • Email: <a href="mailto:support@foodmunch.com">support@foodmunch.com</a>  
+        </p>
+        <p>
+          💬 Our support team is available <em>24/7</em> to ensure your food experience is smooth and enjoyable!  
+        </p>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="modal fade" id="careersModal" tabindex="-1" role="dialog" aria-labelledby="careersModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="careersModalLabel">Careers at FoodMunch</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" 
+               alt="Careers Icon" width="80">
+        </div>
+        <p>
+          At <strong>FoodMunch</strong>, we are always looking for passionate and talented people to join our team.  
+          Whether you’re a chef, delivery partner, designer, or tech enthusiast — there’s a place for you here.  
+        </p>
+        <p>
+          🌟 Current Openings:<br>
+          • Frontend & Backend Developers<br>
+          • Delivery Executives<br>
+          • Marketing Specialists<br>
+          • Customer Support Associates  
+        </p>
+        <p>
+          🚀 Why work with us?<br>
+          • Friendly & growth-focused work environment<br>
+          • Opportunities to innovate in the food-tech space<br>
+          • Competitive pay & perks  
+        </p>
+        <p>
+          📩 Send your resume to: <a href="mailto:careers@foodmunch.com">careers@foodmunch.com</a>  
+        </p>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="modal fade" id="aboutUsModal" tabindex="-1" role="dialog" aria-labelledby="aboutUsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="aboutUsModalLabel">About FoodMunch</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/food-munch-img.png" 
+               alt="FoodMunch Logo" width="80">
+        </div>
+        <p>
+          At <strong>FoodMunch</strong>, we believe that food should be 
+          <em>fresh, delicious, and healthy</em>.  
+          Our chefs combine traditional recipes with modern twists to bring you meals that are not only tasty but also nutritious.  
+        </p>
+        <p>
+          🍴 We carefully source our ingredients from trusted farms.<br>
+          🚀 Fast and safe delivery at your doorstep.<br>
+          💡 Exclusive offers and curated meal plans.  
+        </p>
+        <p>
+          Whether it’s a family dinner, a quick lunch, or a special celebration, FoodMunch is here to make every bite memorable.  
+        </p>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+
+   <div class="modal fade" id="videoModal" tabindex="-1" role="dialog" aria-labelledby="videoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="videoModalLabel">Fresh Fruits Video</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="stopVideo()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body p-0">
+        <div class="embed-responsive embed-responsive-16by9">
+          <iframe id="videoFrame" class="embed-responsive-item" src="" allowfullscreen></iframe>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+  function playVideo() {
+    document.getElementById('videoFrame').src = "https://www.youtube.com/embed/1o2VgbssJwY";
+  }
+  function stopVideo() {
+    document.getElementById('videoFrame').src = "";
+  }
+  document.querySelector('[data-target="#videoModal"]').addEventListener('click', playVideo);
+
+         const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+      if (currentUser) {
+        document.getElementById("navProfileName").textContent = currentUser.name.split(' ')[0] || "User";
+        document.getElementById("dropdownProfileName").textContent = currentUser.name;
+        document.getElementById("dropdownProfileEmail").textContent = currentUser.email;
+      } else {
+        // If user not logged in, redirect to login
+        window.location.href = "index.html";
+      }
+
+      function logout() {
+        localStorage.removeItem("currentUser");
+      }
+
+
+
+      function toggleReviews() {
+        const card = document.getElementById('foodServiceCard');
+        const reviewsSection = card.querySelector('.food-service-reviews');
+        const isHidden = reviewsSection.style.display === 'none';
+        
+        // Close any other open reviews
+        document.querySelectorAll('.food-service-reviews').forEach(el => {
+          if (el !== reviewsSection) el.style.display = 'none';
+        });
+        
+        // Toggle current
+        reviewsSection.style.display = isHidden ? 'block' : 'none';
+        
+        // Smooth scroll if opening
+        if (isHidden) {
+          setTimeout(() => {
+            reviewsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 100);
+        }
+      }
+    </script>
+    <script>
+      function toggleReviews() {
+        const card = document.getElementById('foodServiceCard');
+        const reviewsSection = card.querySelector('.food-service-reviews');
+        const isHidden = reviewsSection.style.display === 'none';
+        
+        // Close any other open reviews
+        document.querySelectorAll('.food-service-reviews').forEach(el => {
+          if (el !== reviewsSection) el.style.display = 'none';
+        });
+        
+        // Toggle current
+        reviewsSection.style.display = isHidden ? 'block' : 'none';
+        
+        // Smooth scroll if opening
+        if (isHidden) {
+          setTimeout(() => {
+            reviewsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 100);
+        }
+      }
+      function toggleFreshItems() {
+      const card = document.getElementById('freshFoodCard');
+      const section = card.querySelector('.fresh-food-items');
+      const isHidden = section.style.display === 'none';
+
+      // Close other open sections
+      document.querySelectorAll('.fresh-food-items').forEach(el => {
+        if (el !== section) el.style.display = 'none';
+      });
+
+      section.style.display = isHidden ? 'block' : 'none';
+
+      if (isHidden) {
+        setTimeout(() => {
+          section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      }
+     }
+
+     function toggleBestOffers() {
+    const card = document.getElementById('bestOffersCard');
+    const section = card.querySelector('.best-offers-section');
+    const isHidden = section.style.display === 'none';
+
+    // Close other offer sections if open
+    document.querySelectorAll('.best-offers-section').forEach(el => {
+      if (el !== section) el.style.display = 'none';
+    });
+
+    section.style.display = isHidden ? 'block' : 'none';
+
+    if (isHidden) {
+      setTimeout(() => {
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    }
+    }
+
+    const loggedInUser = JSON.parse(localStorage.getItem("currentUser"));
+// ... update profile again ...
+
+      document.addEventListener("DOMContentLoaded", () => {
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+    if (currentUser) {
+      document.getElementById("navProfileName").textContent =
+        currentUser.name.split(' ')[0] || "User";
+      document.getElementById("dropdownProfileName").textContent = currentUser.name;
+      document.getElementById("dropdownProfileEmail").textContent = currentUser.email;
+    } else {
+      // Redirect if not logged in
+      window.location.href = "index.html";
+    }
+  });
+
+  function logout() {
+    localStorage.removeItem("currentUser");
+    window.location.href = "index.html";
+  }
+
+   function handleSearch() {
+  const query = document.getElementById("searchInput").value.toLowerCase();
+  const resultContainer = document.getElementById("searchResults");
+  resultContainer.innerHTML = "";
+
+  if (!query.trim()) return;
+
+  const allItems = JSON.parse(localStorage.getItem("allMenuItems") || "[]");
+  const filteredItems = allItems.filter(item => item.name.toLowerCase().includes(query));
+
+  if (filteredItems.length > 0) {
+  filteredItems.forEach(item => {
+    resultContainer.innerHTML += `
+      <div class="search-result-card d-flex align-items-center">
+        <img src="${item.img}" width="80" height="80" class="mr-3 rounded">
+        <div>
+          <h5>${item.name}</h5>
+          <p>₹${item.price}</p>
+          <p>⭐ ${item.rating}</p>
+          <small>${item.section}</small>
+        </div>
+        <button class="btn btn-sm btn-success ml-auto"
+  onclick="addToCart('${item.name}', ${item.price}, '${item.img}', '${item.section}')">
+  Add
+</button>
+
+      </div>
+    `;
+  });
+} else {
+  resultContainer.innerHTML = `<div class="alert alert-warning">No matching items found.</div>`;
+}
+
+}
+
+
+function addToCartFromSearch(item) {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const existingItem = cart.find(i => i.name === item.name);
+
+    if (existingItem) {
+      existingItem.quantity += 1;
+    } else {
+      cart.push({ ...item, quantity: 1 });
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+    
+  }
+
+  function addToCart(name, price, img, section) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const existingItem = cart.find(item => item.name === name);
+
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cart.push({ name, price, img, section, quantity: 1 });
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  // Optional: update cart display instantly if needed
+}
+
+function toggleClearBtn() {
+  const input = document.getElementById("searchInput");
+  const clearBtn = document.getElementById("clearBtn");
+  clearBtn.style.display = input.value ? "block" : "none";
+}
+
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("searchResults").innerHTML = "";
+  document.getElementById("clearBtn").style.display = "none";
+}
+
+
+
+
+    </script>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+   
+  </body>
+</html>

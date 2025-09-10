@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Veg Starters</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+  <style>
+    body {
+      background: white;
+      background-size: contain;
+      font-family: 'Roboto', sans-serif;
+    }
+    
+     .food-munch-logo {
+  width: 80px;
+  height: 70px;
+  margin-right: 20px;
+    }
+      
+
+    h2.section-title {
+      text-align: center;
+      font-size: 36px;
+      font-weight: bold;
+      color: #4caf50;
+      margin: 30px 0;
+      text-shadow: 2px 2px #dcedc8;
+    }
+
+    .card {
+      border: none;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      background-color: white;
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card-img-top {
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .food-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2e7d32;
+    }
+
+    .food-price {
+      font-size: 16px;
+      font-weight: 500;
+      color: #444;
+    }
+
+    .quantity-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quantity-controls button {
+      background-color: #66bb6a;
+      border: none;
+      padding: 5px 10px;
+      color: white;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+
+    .quantity-controls span {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .add-btn {
+      background-color: #66bb6a;
+      border: none;
+      color: white;
+      padding: 5px 15px;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+
+    .food-row {
+  display: flex;
+  align-items: center;
+  background-color: #fffaf3;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  padding: 15px;
+  gap: 15px;
+}
+
+.food-img {
+  width: 100px;
+  height: 100px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.food-info {
+  flex-grow: 1;
+}
+
+.food-name {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #d84315;
+  margin-bottom: 5px;
+}
+
+.food-price {
+  font-size: 1rem;
+  color: #444;
+}
+
+.food-rating {
+  font-size: 0.9rem;
+  color: #f39c12;
+  margin-top: 5px;
+}
+
+.food-action {
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .food-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .food-action {
+    width: 100%;
+  }
+}
+  .go-to-cart-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  border-radius: 50px;
+  padding: 10px 20px;
+}
+
+    .quantity-controls span {
+      font-weight: bold;
+      color: #333;
+    }
+
+
+
+    .add-btn:hover {
+      background-color: #388e3c;
+    }
+
+    /* Fixed footer */
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background-color: #f8f9fa;
+  text-align: center;
+  padding: 10px 0;
+  border-top: 1px solid #ddd;
+  z-index: 1000;
+}
+
+/* Space for footer so content doesn't overlap */
+body {
+  padding-bottom: 60px; /* adjust based on footer height */
+}
+
+footer img {
+  max-height: 40px;
+  display: block;
+  margin: 0 auto 5px;
+}
+
+footer p {
+  margin: 0;
+  color: #333;
+  font-size: 14px;
+}
+
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="homepage.html">
+        <img
+          src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/food-munch-img.png"
+          class="food-munch-logo"
+        />
+      </a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+    <a href="viewmenu.html" class="btn btn-warning ml-3">
+  🛒 Go to Cart
+</a>
+  </nav>
+
+  <div class="container" style="margin-top:100px;">
+    <h2 class="section-title">Veg Starters</h2>
+    <div class="row" id="menuItemsContainer"></div>
+  </div>
+
+   
+<footer>
+  <img src="https://d2clawv67efefq.cloudfront.net/ccbp-responsive-website/food-munch-img.png" alt="Footer Logo">
+  
+</footer>
+
+
+      <!-- JavaScript will inject cards -->
+
+
+  <script>
+    const menuItems = [
+      { id: 1, section: "Veg Starters", name: "Paneer 65", price: 160, img: "https://res.cloudinary.com/dmfukz5tf/image/upload/v1754566662/Paneer-65_sbfk8e.jpg" },
+      { id: 2, section: "Veg Starters", name: "Chilli Paneer", price: 180, img: "https://res.cloudinary.com/dmfukz5tf/image/upload/v1754566665/paneer-manchurian_rtgzxj.jpg" },
+      { id: 3, section: "Veg Starters", name: "Veg Manchurian", price: 150, img: "https://res.cloudinary.com/dmfukz5tf/image/upload/v1754566661/gobi-manchurian-featured_wfpxwv.jpg" },
+      { id: 4, section: "Veg Starters", name: "Crispy Corn", price: 140, img: "https://res.cloudinary.com/dmfukz5tf/image/upload/v1754566661/DSC09102_yinttb.jpg" },
+      { id: 5, section: "Veg Starters", name: "Gobi 65", price: 130, img: "https://res.cloudinary.com/dmfukz5tf/image/upload/v1754566661/gobi_m_kbp3lh.jpg" },
+      { id: 6, section: "Veg Starters", name: "Stuffed Mushrooms", price: 190, img: "https://res.cloudinary.com/dmfukz5tf/image/upload/v1754566662/large_STUFFED_MUSHROOMS_pld24f.jpg" },
+      { id: 7, section: "Veg Starters", name: "Spring Rolls", price: 170, img: "https://res.cloudinary.com/dmfukz5tf/image/upload/v1754566661/OIP_fispt2.jpg" }
+    ];
+
+const SECTION = "veg"; // change this for each section
+
+  const existingItems = JSON.parse(localStorage.getItem("cartItems") || "[]");
+
+  const itemCounts = {};
+  const globalItemMap = {};
+
+  // Store existing items
+  existingItems.forEach(item => {
+    globalItemMap[item.key] = item;
+  });
+
+  // Use section-specific keys to track items
+  menuItems.forEach(item => {
+    const key = SECTION + "_" + item.id;
+    const existing = globalItemMap[key];
+    if (existing) {
+      itemCounts[item.id] = existing.count;
+    }
+  });
+
+  function renderMenu() {
+  const container = document.getElementById("menuItemsContainer");
+  container.innerHTML = "";
+
+  menuItems.forEach(item => {
+    const count = itemCounts[item.id] || 0;
+    const rating = (Math.random() * (5 - 3.5) + 3.5).toFixed(1); // Random rating between 3.5 - 5
+    const stars = "★".repeat(Math.floor(rating)) + "☆".repeat(5 - Math.floor(rating));
+
+    const col = document.createElement("div");
+    col.className = "col-12 mb-3";
+    col.innerHTML = `
+      <div class="food-row">
+        <img src="${item.img}" class="food-img" alt="${item.name}" />
+        <div class="food-info">
+          <h5 class="food-name">${item.name}</h5>
+          <div class="food-price">₹${item.price}</div>
+          <div class="food-rating">${stars} (${rating})</div>
+        </div>
+        <div class="food-action">
+          ${
+            count === 0 
+            ? `<button class='add-btn' onclick='addItem(${item.id})'>Add</button>`
+            : `<div class='quantity-controls'>
+                <button onclick='decrementItem(${item.id})'>-</button>
+                <span>${count}</span>
+                <button onclick='addItem(${item.id})'>+</button>
+              </div>`
+          }
+        </div>
+      </div>
+    `;
+    container.appendChild(col);
+  });
+}
+
+
+  function addItem(id) {
+    itemCounts[id] = (itemCounts[id] || 0) + 1;
+    saveToLocalStorage();
+    renderMenu();
+  }
+
+  function decrementItem(id) {
+    if (itemCounts[id] > 0) {
+      itemCounts[id]--;
+    }
+    saveToLocalStorage();
+    renderMenu();
+  }
+
+  function saveToLocalStorage() {
+    const existing = JSON.parse(localStorage.getItem("cartItems") || "[]");
+    const map = {};
+
+    // Keep all items from other sections
+    existing.forEach(item => {
+      if (item.count > 0) {
+        map[item.key] = item;
+      }
+    });
+
+    // Save current section items with unique keys
+    menuItems.forEach(item => {
+      const key = SECTION + "_" + item.id;
+      const count = itemCounts[item.id];
+      if (count > 0) {
+        map[key] = {
+  key: key,
+  name: item.name,
+  price: item.price,
+  count: count,
+  img: item.img,        // add this line
+  rating: (Math.random() * (5 - 3.5) + 3.5).toFixed(1) // optional
+};
+
+      } else {
+        delete map[key];
+      }
+    });
+
+    localStorage.setItem("cartItems", JSON.stringify(Object.values(map)));
+  }
+
+  renderMenu();
+
+
+    // Save non-veg items into allMenuItems storage
+const allMenu = JSON.parse(localStorage.getItem("allMenuItems") || "[]");
+menuItems.forEach(item => {
+  if (!allMenu.some(i => i.section === "Veg Starters" && i.name === item.name)) {
+    allMenu.push({
+      section: "Veg Starters",
+      name: item.name,
+      price: item.price,
+      img: item.img,
+      rating: (Math.random() * (5 - 3.5) + 3.5).toFixed(1)
+    });
+  }
+});
+localStorage.setItem("allMenuItems", JSON.stringify(allMenu));
+
+  </script>
+</body>
+</html>

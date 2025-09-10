@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Signup</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+ 
+  <div class="container">
+    <div class="form-container">
+      <!-- Login Form -->
+      <div class="form login-form active">
+        <h2>Welcome Back!</h2>
+        <p>Login to your Foodie Account</p>
+        <form id="loginForm">
+          <div class="input-group">
+            <input type="email" id="loginEmail" placeholder="Email Address" autocomplete="off" required>
+            <span class="icon">📧</span>
+          </div>
+          <div class="input-group">
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            
+          </div>
+          <div class="remember-forgot">
+            <label><input type="checkbox" id="rememberMe"> Remember me</label>
+            <a href="#" onclick="switchForm('forgot')">Forgot password?</a>
+          </div>
+          <div id="loginMessage" class="error"></div>
+          <button class="btn" type="button" onclick="handleLogin()">Login</button>
+          <p class="switch-form">Don't have an account? <span onclick="switchForm('signup')">Sign Up</span></p>
+        </form>
+      </div>
+
+      <!-- Signup Form -->
+      <div class="form signup-form">
+        <h2>Join Foodie</h2>
+        <p>Create your account and explore delicious recipes</p>
+        <form id="signupForm">
+          <div class="input-group">
+            <input type="text" id="signupName" placeholder="Full Name" required>
+            <span class="icon">👤</span>
+          </div>
+          <div class="input-group">
+            <input type="email" id="signupEmail" placeholder="Email Address" required>
+            <span class="icon">📧</span>
+          </div>
+          <div class="input-group">
+            <input type="password" id="signupPassword" placeholder="Password (min 6 characters)" required>
+            
+          </div>
+          <div class="input-group">
+            <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+            
+          </div>
+          <div class="terms">
+            <label><input type="checkbox" required> I agree to the Terms</label>
+          </div>
+          <div id="signupMessage" class="error"></div>
+          <button class="btn" type="submit">Sign Up</button>
+          <p class="switch-form">Already have an account? <span onclick="switchForm('login')">Login</span></p>
+        </form>
+      </div>
+
+      <!-- Forgot Password Form -->
+      <div class="form forgot-form">
+        <h2>Reset Password</h2>
+        <form id="forgotForm">
+          <div class="input-group">
+            <input type="email" id="forgotEmail" placeholder="Registered Email Address" required>
+          </div>
+          <div class="input-group">
+            <input type="password" id="newPassword" placeholder="New Password" required>
+          </div>
+          <div class="input-group">
+            <input type="password" id="confirmNewPassword" placeholder="Confirm New Password" required>
+          </div>
+          <div id="forgotMessage" class="error"></div>
+          <button type="submit">Reset Password</button>
+          <p class="switch-form">Remembered your password? <span onclick="switchForm('login')">Login</span></p>
+        </form>
+      </div>
+    </div>
+    <!-- Food Images -->
+        <div class="food-images">
+            <img src="https://res.cloudinary.com/dr2eflu1c/image/upload/v1755055721/istockphoto-1349560847-612x612_kr1fpu.jpg" alt="Pizza" class="food-img pizza">
+            <img src="https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=200&h=200&fit=crop&crop=center" alt="Burger" class="food-img burger">
+            <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&h=200&fit=crop&crop=center" alt="Dessert" class="food-img dessert">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop&crop=center" alt="Salad" class="food-img salad">
+            <img src="https://res.cloudinary.com/dr2eflu1c/image/upload/v1755055780/penne-pasta-with-tomato-sauce-and-parmesan-cheese-ai-photo_qcqzlo.jpg" alt="Pasta" class="food-img pasta">
+            <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=200&h=200&fit=crop&crop=center" alt="Sushi" class="food-img sushi">
+        </div>
+    
+  </div>
+
+  <script>
+    function switchForm(formType) {
+      document.querySelector('.login-form').classList.remove('active');
+      document.querySelector('.signup-form').classList.remove('active');
+      document.querySelector('.forgot-form').classList.remove('active');
+
+      if (formType === 'signup') {
+        document.querySelector('.signup-form').classList.add('active');
+      } else if (formType === 'forgot') {
+        document.querySelector('.forgot-form').classList.add('active');
+      } else {
+        document.querySelector('.login-form').classList.add('active');
+      }
+    }
+
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirm = document.getElementById('confirmPassword').value;
+      const msg = document.getElementById('signupMessage');
+
+      msg.textContent = "";
+
+      if (password.length < 6) {
+        msg.textContent = "Password should be at least 6 characters.";
+        return;
+      }
+
+      if (password !== confirm) {
+        msg.textContent = "Passwords do not match.";
+        return;
+      }
+
+      const user = { name, email, password };
+      localStorage.setItem("user_" + email, JSON.stringify(user));
+      msg.style.color = "lightgreen";
+      msg.textContent = "Signup successful! You can now log in.";
+      setTimeout(() => switchForm('login'), 1000);
+    });
+
+    function handleLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const remember = document.getElementById("rememberMe").checked;
+      const msg = document.getElementById("loginMessage");
+
+      msg.textContent = "";
+
+      const storedUser = JSON.parse(localStorage.getItem("user_" + email));
+
+      if (!storedUser || storedUser.password !== password) {
+        msg.textContent = "Invalid email or password.";
+        return;
+      }
+
+      if (remember) {
+        localStorage.setItem("rememberUser", email);
+      } else {
+        localStorage.removeItem("rememberUser");
+      }
+
+      msg.style.color = "lightgreen";
+      msg.textContent = "Login successful! Redirecting...";
+      setTimeout(() => window.location.href = "homepage.html", 1000);
+      localStorage.setItem("currentUser", JSON.stringify(storedUser));
+    }
+
+    document.getElementById("forgotForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const email = document.getElementById("forgotEmail").value.trim();
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmNewPassword").value;
+      const msg = document.getElementById("forgotMessage");
+
+      msg.textContent = "";
+
+      const storedUser = JSON.parse(localStorage.getItem("user_" + email));
+
+      if (!storedUser) {
+        msg.textContent = "Email not registered.";
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        msg.textContent = "New password must be at least 6 characters.";
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        msg.textContent = "Passwords do not match.";
+        return;
+      }
+
+      storedUser.password = newPassword;
+      localStorage.setItem("user_" + email, JSON.stringify(storedUser));
+      msg.style.color = "lightgreen";
+      msg.textContent = "Password reset successful! You can log in now.";
+      setTimeout(() => switchForm('login'), 1000);
+    });
+    localStorage.setItem("currentUser", JSON.stringify(storedUser));
+
+    
+  </script>
+</body>
+</html>
